@@ -55,14 +55,26 @@ export default function DashboardShell({ title, subtitle, children, user }) {
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ];
 
+  // White sidebar palette (spec): inactive text #26364A / icons #475569 at full
+  // opacity, active burgundy #8D263D with white text/icons, hover #F1E8EB/#8D263D.
+  // NOTE: never combine the custom `.surface` class with a bg-* utility here —
+  // `.surface` is unlayered CSS and silently overrides Tailwind backgrounds,
+  // which previously rendered a white sidebar behind near-white labels.
   const nav = (
     <nav className="flex flex-col gap-1" aria-label="Dashboard navigation">
-      <p className="px-3 pb-1.5 pt-1 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-[#9FB0C6]">Menu</p>
+      <p className="px-3 pb-1.5 pt-1 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-[#475569]">Menu</p>
       {links.map(({ href, label, Icon }) => {
         const active = href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
         return (
-          <Link key={href} href={href} onClick={() => setMobileNav(false)} aria-current={active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold transition ${active ? "bg-[#8D263D] text-white shadow" : "text-[#E6EBF2] hover:bg-white/15 hover:text-white"}`}>
-            <Icon size={18} className="shrink-0" /> {label}
+          <Link
+            key={href}
+            href={href}
+            onClick={() => setMobileNav(false)}
+            aria-current={active ? "page" : undefined}
+            className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold leading-snug transition ${active ? "bg-[#8D263D] text-white shadow" : "text-[#26364A] hover:bg-[#F1E8EB] hover:text-[#8D263D]"}`}
+          >
+            <Icon size={18} className={`shrink-0 ${active ? "text-white" : "text-[#475569] group-hover:text-[#8D263D]"}`} aria-hidden="true" />
+            <span className="min-w-0 break-words">{label}</span>
           </Link>
         );
       })}
@@ -70,12 +82,12 @@ export default function DashboardShell({ title, subtitle, children, user }) {
   );
 
   const identity = user && (
-    <div className="mb-5 flex items-center gap-3 border-b border-white/15 px-2 pb-5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#8D263D] text-base font-extrabold text-white ring-2 ring-white/25">{(user.name || "U").charAt(0).toUpperCase()}</span>
+    <div className="mb-5 flex items-center gap-3 border-b border-[#DCE3EA] px-2 pb-5">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#8D263D] text-base font-extrabold text-white">{(user.name || "U").charAt(0).toUpperCase()}</span>
       <div className="min-w-0">
-        <p className="truncate text-sm font-extrabold text-white">{user.name}</p>
-        <p className="truncate text-xs text-[#B9C6D8]">{user.email}</p>
-        <span className="mt-1.5 inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wide text-white ring-1 ring-white/25">{role}</span>
+        <p className="truncate text-sm font-extrabold text-[#172B45]">{user.name}</p>
+        <p className="truncate text-xs text-[#596579]">{user.email}</p>
+        <span className="mt-1.5 inline-flex rounded-full bg-[#F1E8EB] px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wide text-[#8D263D]">{role}</span>
         {user.status === "blocked" && <span className="ml-1.5 inline-flex rounded-full bg-red-600 px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wide text-white">Blocked</span>}
       </div>
     </div>
@@ -86,7 +98,7 @@ export default function DashboardShell({ title, subtitle, children, user }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-10">
       <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-        <aside className="surface sticky top-24 hidden h-fit rounded-3xl bg-[#172B45] p-4 lg:block">
+        <aside className="sticky top-24 hidden max-h-[calc(100vh-7.5rem)] overflow-y-auto rounded-3xl border border-[#DCE3EA] bg-white p-4 shadow-sm lg:block">
           {identity}
           {nav}
         </aside>
@@ -98,7 +110,7 @@ export default function DashboardShell({ title, subtitle, children, user }) {
             </div>
             <button className="surface shrink-0 rounded-xl p-2.5 lg:hidden" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle dashboard menu">{mobileNav ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
-          {mobileNav && <div className="mb-5 rounded-3xl bg-[#172B45] p-4 lg:hidden">{identity}{nav}</div>}
+          {mobileNav && <div className="mb-5 max-h-[70vh] overflow-y-auto rounded-3xl border border-[#DCE3EA] bg-white p-4 shadow-sm lg:hidden">{identity}{nav}</div>}
           {children}
         </div>
       </div>

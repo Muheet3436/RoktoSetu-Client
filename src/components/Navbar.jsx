@@ -96,8 +96,8 @@ export default function Navbar() {
                       <p className="truncate text-sm font-extrabold text-[#172B45]">{user.name}</p>
                       <p className="truncate text-xs capitalize text-[#46536A]">{user.role} · {user.email}</p>
                     </div>
-                    <Link href="/dashboard/profile" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#F7F8FA]" onClick={() => setDropdown(false)}><User size={16} /> Profile</Link>
-                    <Link href="/dashboard" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#F7F8FA]" onClick={() => setDropdown(false)}><LayoutDashboard size={16} /> Dashboard</Link>
+                    <Link href="/dashboard/profile" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]" onClick={() => setDropdown(false)}><User size={16} /> Profile</Link>
+                    <Link href="/dashboard" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]" onClick={() => setDropdown(false)}><LayoutDashboard size={16} /> Dashboard</Link>
                     <button onClick={handleLogout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#8D263D] hover:bg-red-50"><LogOut size={16} /> Logout</button>
                   </div>
                 )}
@@ -115,19 +115,19 @@ export default function Navbar() {
       {mobileMenu && (
         <div className="border-t border-[#DCE3EA] bg-white px-5 py-4 lg:hidden">
           <div className="flex flex-col gap-1">
-            {!user && <Link href="/" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F7F8FA]">Home</Link>}
-            <Link href="/donation-requests" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F7F8FA]">Donation Requests</Link>
-            <Link href="/search" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F7F8FA]">Find Donors</Link>
+            {!user && <Link href="/" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Home</Link>}
+            <Link href="/donation-requests" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Donation Requests</Link>
+            <Link href="/search" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Find Donors</Link>
             {user ? (
               <>
-                <Link href="/funding" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F7F8FA]">Funding</Link>
-                <Link href="/dashboard" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F7F8FA]">Dashboard</Link>
-                <Link href="/dashboard/profile" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F7F8FA]">Profile</Link>
+                <Link href="/funding" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Funding</Link>
+                <Link href="/dashboard" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Dashboard</Link>
+                <Link href="/dashboard/profile" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Profile</Link>
                 <button onClick={handleLogout} className="rounded-xl px-3 py-3 text-left font-semibold text-[#8D263D] hover:bg-red-50">Logout</button>
               </>
             ) : (
               <>
-                <Link href="/login" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F7F8FA]">Login</Link>
+                <Link href="/login" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Login</Link>
                 <Link href="/register" className="mt-2 rounded-full bg-[#8D263D] px-5 py-3 text-center font-bold text-white">Register</Link>
               </>
             )}

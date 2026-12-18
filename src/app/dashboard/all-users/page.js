@@ -60,7 +60,7 @@ export default function AllUsersPage() {
             </tr></thead>
             <tbody>
               {users.map((u) => (
-                <tr key={u._id} className="border-t border-[#DCE3EA] hover:bg-[#F7F8FA]">
+                <tr key={u._id} className="border-t border-[#DCE3EA] hover:bg-[#F1E8EB] hover:text-[#8D263D]">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       {u.image ? <Image src={u.image} alt="" width={38} height={38} unoptimized className="h-9.5 w-9.5 rounded-full object-cover" /> : <span className="flex h-9.5 w-9.5 items-center justify-center rounded-full bg-[#172B45] text-xs font-extrabold text-white">{(u.name || "U").charAt(0).toUpperCase()}</span>}
@@ -72,7 +72,7 @@ export default function AllUsersPage() {
                   <td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold capitalize text-[#172B45]">{u.role}</span></td>
                   <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${u.status === "blocked" ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-800"}`}>{u.status}</span></td>
                   <td className="relative px-4 py-3">
-                    <button disabled={busyId === u._id} onClick={() => setOpenMenu(openMenu === u._id ? null : u._id)} className="rounded-lg border border-[#DCE3EA] p-2 hover:bg-[#F7F8FA] disabled:opacity-50" aria-label={`Actions for ${u.name}`} aria-expanded={openMenu === u._id}><MoreVertical size={16} /></button>
+                    <button disabled={busyId === u._id} onClick={() => setOpenMenu(openMenu === u._id ? null : u._id)} className="rounded-lg border border-[#DCE3EA] p-2 hover:bg-[#F1E8EB] hover:text-[#8D263D] disabled:opacity-50" aria-label={`Actions for ${u.name}`} aria-expanded={openMenu === u._id}><MoreVertical size={16} /></button>
                     {openMenu === u._id && (
                       <div className="surface absolute right-4 z-30 mt-1 w-56 rounded-2xl p-1.5 shadow-xl">
                         {u.status !== "blocked" ? (
@@ -80,8 +80,8 @@ export default function AllUsersPage() {
                         ) : (
                           <button onClick={() => act(u, "unblock", {}, "User unblocked successfully.")} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-emerald-700 hover:bg-emerald-50"><CheckCircle2 size={15} /> Unblock User</button>
                         )}
-                        {u.role === "donor" && <button onClick={() => act(u, "promote", { role: "volunteer" }, "User promoted to volunteer.")} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-[#F7F8FA]"><UserCheck size={15} /> Promote to Volunteer</button>}
-                        {u.role !== "admin" && <button onClick={() => act(u, "promote", { role: "admin" }, "User promoted to admin.")} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-[#F7F8FA]"><ShieldCheck size={15} /> Promote to Admin</button>}
+                        {u.role === "donor" && <button onClick={() => act(u, "promote", { role: "volunteer" }, "User promoted to volunteer.")} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]"><UserCheck size={15} /> Promote to Volunteer</button>}
+                        {u.role !== "admin" && <button onClick={() => act(u, "promote", { role: "admin" }, "User promoted to admin.")} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]"><ShieldCheck size={15} /> Promote to Admin</button>}
                         {u.role === "admin" && <p className="px-3 py-2.5 text-xs text-[#46536A]">Admin — no promotion available</p>}
                       </div>
                     )}
