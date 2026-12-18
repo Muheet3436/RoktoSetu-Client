@@ -5,15 +5,15 @@ import Link from "next/link";
 import DashboardShell, { useDashboardUser } from "@/components/DashboardShell";
 import RequestTable from "@/components/RequestTable";
 import { apiFetch } from "@/lib/api";
-import { DONATION_STATUSES, STATUS_LABEL, inputCls } from "@/lib/constants";
-import { Loader2, PlusCircle, ChevronLeft, ChevronRight, ClipboardList, Droplets, Search } from "lucide-react";
+import { DONATION_STATUSES, STATUS_LABEL } from "@/lib/constants";
+import { Loader2, PlusCircle, ChevronLeft, ChevronRight, ClipboardList, Droplets } from "lucide-react";
 import { toast } from "sonner";
 
 export default function MyDonationRequestsPage() {
   const { user, loading } = useDashboardUser();
   const [requests, setRequests] = useState([]);
   const [total, setTotal] = useState(null);
-  const [myTotal, setMyTotal] = useState(null);
+  const [counts, setCounts] = useState({ all: null, pending: 0, inprogress: 0, done: 0, canceled: 0 });
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -31,7 +31,7 @@ export default function MyDonationRequestsPage() {
         apiFetch("/api/dashboard/stats", { auth: true }).catch(() => null),
       ]);
       setRequests(data.requests || []); setPages(data.pages || 1); setTotal(data.total);
-      if (stats?.stats) setMyTotal(stats.stats.myRequests);
+      if (stats?.stats) setCounts({ all: stats.stats.myRequests, ...(stats.stats.myByStatus || {}) });
     } catch (e) { toast.error(e.message || "Failed to load requests."); }
     finally { setFetching(false); }
   }, [user, page, status]);
@@ -61,30 +61,39 @@ export default function MyDonationRequestsPage() {
   const empty = !fetching && requests.length === 0;
 
   return (
-    <DashboardShell title="My Donation Requests" subtitle="Track every request you have posted — filter by status, edit details, or mark a donation done once it is completed." user={user}>
-      {/* Summary strip */}
-      <div className="surface mb-5 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-3xl px-6 py-5">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#596579]">Total requests by you</p>
-          <p className="mt-0.5 text-2xl font-extrabold text-[#172B45]">{myTotal ?? "—"}</p>
+    <DashboardShell title="My Donation Requests" subtitle="Track and manage the donation requests you have created." user={user}>
+      {/* Status filters + New Request */}
+      <div className="surface mb-5 rounded-3xl px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by status">
+            <button
+              type="button"
+              onClick={() => { setStatus(""); setPage(1); }}
+              aria-pressed={status === ""}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition ${status === "" ? "bg-[#8D263D] text-white shadow-sm" : "border border-[#DCE3EA] bg-white text-[#26364A] hover:bg-[#F1E8EB] hover:text-[#8D263D]"}`}
+            >
+              All
+              <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${status === "" ? "bg-white/25 text-white" : "bg-[#F1E8EB] text-[#8D263D]"}`}>{counts.all ?? "—"}</span>
+            </button>
+            {DONATION_STATUSES.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => { setStatus(s); setPage(1); }}
+                aria-pressed={status === s}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition ${status === s ? "bg-[#8D263D] text-white shadow-sm" : "border border-[#DCE3EA] bg-white text-[#26364A] hover:bg-[#F1E8EB] hover:text-[#8D263D]"}`}
+              >
+                {STATUS_LABEL[s]}
+                <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${status === s ? "bg-white/25 text-white" : "bg-[#F1E8EB] text-[#8D263D]"}`}>{counts[s] ?? 0}</span>
+              </button>
+            ))}
+          </div>
+          <Link href="/dashboard/create-donation-request" className="ml-auto inline-flex items-center gap-2 rounded-full bg-[#8D263D] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#172B45]"><PlusCircle size={17} /> New Request</Link>
         </div>
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#596579]">Showing</p>
-          <p className="mt-0.5 text-2xl font-extrabold text-[#172B45]">{total ?? requests.length} <span className="text-sm font-bold text-[#46536A]">matching</span></p>
-        </div>
-        <Link href="/donation-requests" className="ml-auto hidden items-center gap-2 text-sm font-bold text-[#8D263D] hover:underline md:inline-flex"><Search size={16} /> Browse all pending requests</Link>
-      </div>
-
-      {/* Toolbar */}
-      <div className="surface mb-5 flex flex-col gap-4 rounded-3xl px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <label htmlFor="status-filter" className="mb-1.5 block text-sm font-bold text-[#172B45]">Filter by status</label>
-          <select id="status-filter" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className={`${inputCls} sm:w-60`} aria-label="Filter by status">
-            <option value="">All statuses</option>
-            {DONATION_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-          </select>
-        </div>
-        <Link href="/dashboard/create-donation-request" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#8D263D] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#172B45]"><PlusCircle size={17} /> New Request</Link>
+        <p className="mt-3 text-sm font-semibold text-[#46536A]" aria-live="polite">
+          Showing <span className="font-extrabold text-[#172B45]">{total ?? requests.length}</span> {total === 1 ? "request" : "requests"}
+          {status ? <> with status <span className="font-extrabold text-[#8D263D]">{STATUS_LABEL[status]}</span></> : " in total"}
+        </p>
       </div>
 
       {fetching ? (
@@ -92,10 +101,10 @@ export default function MyDonationRequestsPage() {
       ) : empty ? (
         <div className="surface rounded-3xl px-6 py-14 text-center sm:py-16">
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F7F8FA] text-[#8D263D] ring-1 ring-[#DCE3EA]"><ClipboardList size={28} /></span>
-          <h2 className="mt-5 text-xl font-extrabold text-[#172B45]">{status ? "No requests with this status" : "No donation requests yet"}</h2>
+          <h2 className="mt-5 text-xl font-extrabold text-[#172B45]">No donation requests found.</h2>
           <p className="mx-auto mt-2 max-w-md text-[0.95rem] leading-relaxed text-[#354052]">
             {status
-              ? `You have no ${STATUS_LABEL[status].toLowerCase()} requests. Try another status, or create a new request.`
+              ? `You have no ${STATUS_LABEL[status].toLowerCase()} requests. Try another status filter, or create a new request.`
               : "When you post a donation request it will appear here, where you can track its status and mark it done once the donation is complete."}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

@@ -30,10 +30,10 @@ export default function RequestTable({ requests, mode, currentEmail, onDelete, o
   );
   return (
     <div className="surface overflow-x-auto rounded-3xl">
-      <table className="w-full min-w-180 border-separate border-spacing-0 text-left text-sm">
+      <table className="w-full min-w-200 border-separate border-spacing-0 text-left text-sm">
         <thead>
           <tr className="bg-[#172B45] text-white">
-            {["Recipient", "Location", "Blood Group", "Date & Time", "Status", "Donor", "Actions"].map((h) => (
+            {["Recipient", "Hospital", "Location", "Blood Group", "Date & Time", "Status", "Donor", "Actions"].map((h) => (
               <th key={h} className="px-4 py-3.5 font-bold whitespace-nowrap">{h}</th>
             ))}
           </tr>
@@ -48,7 +48,9 @@ export default function RequestTable({ requests, mode, currentEmail, onDelete, o
               <tr key={r._id} className="border-t border-[#DCE3EA] align-top hover:bg-[#F7F8FA]">
                 <td className="px-4 py-3.5">
                   <p className="font-bold text-[#172B45]">{r.recipientName}</p>
-                  <p className="text-xs text-[#46536A]">{r.hospitalName}</p>
+                </td>
+                <td className="max-w-44 px-4 py-3.5">
+                  <p className="truncate font-medium text-[#354052]" title={r.hospitalName}>{r.hospitalName}</p>
                 </td>
                 <td className="px-4 py-3.5 whitespace-nowrap">{r.recipientUpazila}, {r.recipientDistrict}</td>
                 <td className="px-4 py-3.5"><BloodBadge group={r.bloodGroup} /></td>
