@@ -1,0 +1,41 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import DashboardShell, { useDashboardUser } from "@/components/DashboardShell";
+import DonationForm, { emptyDonation, validateDonation } from "@/components/DonationForm";
+import { apiFetch } from "@/lib/api";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+
+export default function CreateDonationRequestPage() {
+  const { user, loading } = useDashboardUser();
+  const router = useRouter();
+  const [form, setForm] = useState(emptyDonation);
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const err = validateDonation(form);
+    if (err) return toast.error(err);
+    setSaving(true);
+    try {
+      await apiFetch("/api/donation-requests", { auth: true, method: "POST", body: form });
+      toast.success("Donation request created successfully.");
+      router.push("/dashboard/my-donation-requests");
+    } catch (e2) { toast.error(e2.message || "Failed to create donation request."); }
+    finally { setSaving(false); }
+  }
+
+  if (loading || !user) return <div className="flex items-center justify-center py-24 text-slate-500"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
+
+  return (
+    <DashboardShell title="Create Donation Request" user={user}>
+      {user.status === "blocked" ? (
+        <div className="surface rounded-3xl px-6 py-12 text-center text-red-700">Your account is blocked and cannot create donation requests. Please contact an administrator.</div>
+      ) : (
+        <DonationForm value={form} onChange={setForm} onSubmit={handleSubmit} requesterName={user.name} requesterEmail={user.email} submitLabel="Create Request" saving={saving} />
+      )}
+    </DashboardShell>
+  );
+}
