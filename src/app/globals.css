@@ -1,97 +1,58 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme inline {
   --font-sans: var(--font-manrope);
-  --font-serif: var(--font-fraunces);
-  --font-mono: var(--font-geist-mono);
-  --color-forest: #073B35;
-  --color-emerald-deep: #0B5146;
-  --color-ivory: #F8F6F0;
-  --color-sage: #DDE9E2;
-  --color-gold: #D9A441;
-  --color-ink: #172B28;
-  --color-muted: #71817C;
+  --color-navy: #172B45;
+  --color-burgundy: #8D263D;
+  --color-bg: #F7F8FA;
+  --color-ink: #202938;
+  --color-line: #DCE3EA;
+  --color-success: #39836A;
+  --color-accent: #D96C70;
 }
 
 :root {
-  --background: #F8F6F0;
-  --foreground: #172B28;
+  --background: #F7F8FA;
+  --foreground: #202938;
   --surface: #FFFFFF;
-  --surface-2: #EFF4F0;
-  --line: rgba(7, 59, 53, 0.10);
-}
-.dark {
-  --background: #06231F;
-  --foreground: #E9F1EC;
-  --surface: #0C2E29;
-  --surface-2: #0A2621;
-  --line: rgba(255, 255, 255, 0.10);
+  --surface-2: #EEF1F5;
+  --line: #DCE3EA;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
-::selection {
-  background: #D9A441;
-  color: #172B28;
-}
+::selection { background: #8D263D; color: #FFFFFF; }
+:focus-visible { outline: 2px solid #8D263D; outline-offset: 2px; }
 
-:focus-visible {
-  outline: 2px solid #0B5146;
-  outline-offset: 2px;
-}
-.dark :focus-visible {
-  outline-color: #D9A441;
-}
+.surface { background: var(--surface); border: 1px solid var(--line); }
+.surface-2 { background: var(--surface-2); border: 1px solid var(--line); }
 
-/* Premium surfaces */
-.surface {
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.surface-2 {
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
-
-/* Subtle editorial dot/grid texture for hero & panels */
-.texture-dots {
-  background-image: radial-gradient(rgba(217, 164, 65, 0.22) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
 .texture-grid {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 44px 44px;
 }
+.texture-dots {
+  background-image: radial-gradient(rgba(141, 38, 61, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
 
-@keyframes floatY {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-.float-soft {
-  animation: floatY 6s ease-in-out infinite;
-}
+@keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.float-soft { animation: floatY 6s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .float-soft { animation: none; }
-  *, *::before, *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
 input, select, textarea { color-scheme: light; }
-.dark input, .dark select, .dark textarea { color-scheme: dark; }
