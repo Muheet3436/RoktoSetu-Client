@@ -23,7 +23,9 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: AUTH_BASE_URL || undefined,
 
-  emailAndPassword: { enabled: true },
+  // Email verification is intentionally NOT required for login in this
+  // assignment (accounts start emailVerified=false and can still sign in).
+  emailAndPassword: { enabled: true, requireEmailVerification: false },
 
   // Public signup always creates a Donor; admin/volunteer can never be self-selected.
   // Roles/status change only via trusted Express backend code or admin scripts.

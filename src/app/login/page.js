@@ -50,8 +50,11 @@ function LoginForm() {
       toast.success("Welcome back to RoktoSetu.");
       router.push(searchParams.get("redirect") || "/dashboard");
       router.refresh();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
+    } catch (err) {
+      // Surface the real failure (e.g. network reachability) instead of masking
+      // it — never log credentials, only the error message.
+      console.error("Login request failed:", err?.message || err);
+      toast.error(err?.message || "Something went wrong. Please try again.");
     } finally { setLoading(false); }
   }
 
