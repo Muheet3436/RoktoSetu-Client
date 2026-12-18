@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, Pencil, Trash2, Check, X } from "lucide-react";
+import { Eye, Pencil, Trash2, Check, X, ClipboardList } from "lucide-react";
 import { STATUS_LABEL } from "@/lib/constants";
 
 export const statusCls = {
@@ -21,7 +21,13 @@ export function BloodBadge({ group }) {
 
 // Shared requests table. `mode`: mine | admin | volunteer | public
 export default function RequestTable({ requests, mode, currentEmail, onDelete, onStatus, busyId }) {
-  if (!requests.length) return <div className="surface rounded-3xl px-6 py-14 text-center text-[#46536A]">No donation requests found.</div>;
+  if (!requests.length) return (
+    <div className="surface rounded-3xl px-6 py-12 text-center sm:py-14">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F7F8FA] text-[#8D263D] ring-1 ring-[#DCE3EA]"><ClipboardList size={25} /></span>
+      <p className="mt-4 text-base font-extrabold text-[#172B45]">No donation requests found</p>
+      <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-[#46536A]">There are no requests matching the current view. Try a different status filter.</p>
+    </div>
+  );
   return (
     <div className="surface overflow-x-auto rounded-3xl">
       <table className="w-full min-w-180 border-separate border-spacing-0 text-left text-sm">

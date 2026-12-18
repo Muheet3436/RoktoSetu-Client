@@ -5,7 +5,7 @@ import Image from "next/image";
 import DashboardShell, { useDashboardUser } from "@/components/DashboardShell";
 import ImageUpload from "@/components/ImageUpload";
 import LocationSelect from "@/components/LocationSelect";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, formatDate } from "@/lib/api";
 import { BLOOD_GROUPS, inputCls, labelCls } from "@/lib/constants";
 import { Pencil, Save, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -58,6 +58,7 @@ export default function ProfilePage() {
             <h2 className="truncate text-2xl font-extrabold text-[#172B45]">{user.name}</h2>
             <p className="truncate text-[#46536A]">{user.email}</p>
             <span className="mt-2 inline-flex rounded-full bg-[#172B45] px-3 py-1 text-xs font-bold capitalize text-white">{user.role}</span>
+            {user.bloodGroup && <span className="ml-2 inline-flex rounded-full bg-[#8D263D] px-3 py-1 text-xs font-extrabold text-white">{user.bloodGroup}</span>}
             <span className={`ml-2 inline-flex rounded-full px-3 py-1 text-xs font-bold ${user.status === "blocked" ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-800"}`}>{user.status}</span>
           </div>
           {!editing && (
@@ -74,6 +75,7 @@ export default function ProfilePage() {
             <Row label="Upazila" value={user.upazila} />
             <Row label="Role" value={user.role} />
             <Row label="Status" value={user.status} />
+            <Row label="Member since" value={formatDate(user.createdAt)} />
           </div>
         ) : (
           <form onSubmit={handleSave} className="mt-6 space-y-5">
@@ -92,6 +94,7 @@ export default function ProfilePage() {
                 <option value="">Select blood group</option>
                 {BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
               </select>
+              <p className="mt-1 text-xs text-[#46536A]">Shown on your donor card when patients search for donors.</p>
             </div>
             <LocationSelect district={form.district} upazila={form.upazila} onDistrict={(v) => setForm((f) => ({ ...f, district: v }))} onUpazila={(v) => setForm((f) => ({ ...f, upazila: v }))} />
             <ImageUpload value={form.image} onChange={(v) => setForm((f) => ({ ...f, image: v }))} label="Avatar" />

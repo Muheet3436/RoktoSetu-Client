@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
-import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, Menu, X, Loader2 } from "lucide-react";
+import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, Menu, X, Loader2, LifeBuoy, Mail } from "lucide-react";
 import { toast } from "sonner";
 
 // Auth + profile guard shared by all dashboard pages. Returns trusted DB profile.
@@ -52,6 +52,7 @@ export default function DashboardShell({ title, subtitle, children, user }) {
         { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
         { href: "/dashboard/my-donation-requests", label: "My Donation Requests", Icon: ClipboardList },
         { href: "/dashboard/create-donation-request", label: "Create Donation Request", Icon: PlusCircle },
+        { href: "/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ];
 
@@ -93,6 +94,15 @@ export default function DashboardShell({ title, subtitle, children, user }) {
     </div>
   );
 
+  const supportCard = (
+    <div className="mt-5 rounded-2xl bg-[#F1E8EB] p-4">
+      <p className="flex items-center gap-2 text-sm font-extrabold text-[#172B45]"><LifeBuoy size={17} className="text-[#8D263D]" aria-hidden="true" /> Need support?</p>
+      <p className="mt-1.5 text-[0.83rem] leading-relaxed text-[#354052]">Questions about a request, donation or your account? Our team is happy to help.</p>
+      <Link href="/about#contact" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#8D263D] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#172B45]">Contact Support</Link>
+      <a href="mailto:muheet3436@gmail.com" className="mt-2.5 flex items-center justify-center gap-1.5 break-all text-center text-xs font-bold text-[#8D263D] hover:underline"><Mail size={13} aria-hidden="true" /> muheet3436@gmail.com</a>
+    </div>
+  );
+
   if (!user) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
 
   return (
@@ -101,6 +111,7 @@ export default function DashboardShell({ title, subtitle, children, user }) {
         <aside className="sticky top-24 hidden max-h-[calc(100vh-7.5rem)] overflow-y-auto rounded-3xl border border-[#DCE3EA] bg-white p-4 shadow-sm lg:block">
           {identity}
           {nav}
+          {supportCard}
         </aside>
         <div className="min-w-0">
           <div className="mb-5 flex items-start justify-between gap-3">
@@ -110,7 +121,7 @@ export default function DashboardShell({ title, subtitle, children, user }) {
             </div>
             <button className="surface shrink-0 rounded-xl p-2.5 lg:hidden" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle dashboard menu">{mobileNav ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
-          {mobileNav && <div className="mb-5 max-h-[70vh] overflow-y-auto rounded-3xl border border-[#DCE3EA] bg-white p-4 shadow-sm lg:hidden">{identity}{nav}</div>}
+          {mobileNav && <div className="mb-5 max-h-[70vh] overflow-y-auto rounded-3xl border border-[#DCE3EA] bg-white p-4 shadow-sm lg:hidden">{identity}{nav}{supportCard}</div>}
           {children}
         </div>
       </div>

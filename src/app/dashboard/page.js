@@ -5,7 +5,7 @@ import Link from "next/link";
 import DashboardShell, { useDashboardUser } from "@/components/DashboardShell";
 import RequestTable from "@/components/RequestTable";
 import { apiFetch } from "@/lib/api";
-import { Users, HandCoins, Droplets, Clock, CheckCircle2, XCircle, Loader2, ArrowRight, Pencil, Trash2, Eye } from "lucide-react";
+import { Users, HandCoins, Droplets, Clock, CheckCircle2, XCircle, Loader2, ArrowRight, PlusCircle, Search, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
 
 function StatCard({ Icon, label, value, color }) {
@@ -115,9 +115,9 @@ export default function DashboardHome() {
         ) : (
           <>
             <StatCard Icon={Droplets} label="My Requests" value={stats?.myRequests ?? "—"} color="bg-[#8D263D]" />
-            <StatCard Icon={Clock} label="Pending" value={stats?.pending ?? "—"} color="bg-amber-500" />
-            <StatCard Icon={CheckCircle2} label="In Progress" value={stats?.inprogress ?? "—"} color="bg-blue-600" />
-            <StatCard Icon={XCircle} label="Done" value={stats?.done ?? "—"} color="bg-[#39836A]" />
+            <StatCard Icon={Clock} label="My Pending" value={stats?.myByStatus?.pending ?? 0} color="bg-amber-500" />
+            <StatCard Icon={CheckCircle2} label="My In Progress" value={stats?.myByStatus?.inprogress ?? 0} color="bg-blue-600" />
+            <StatCard Icon={XCircle} label="My Done" value={stats?.myByStatus?.done ?? 0} color="bg-[#39836A]" />
           </>
         )}
       </div>
@@ -125,35 +125,56 @@ export default function DashboardHome() {
       {(isAdmin || isVolunteer) && <Bars stats={stats} />}
 
       {!isAdmin && !isVolunteer && (
-        <div className="mt-6">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-[#172B45]">My recent donation requests</h2>
-            <Link href="/dashboard/my-donation-requests" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#8D263D] hover:underline">View all requests <ArrowRight size={15} /></Link>
-          </div>
-          {recent.length ? (
-            <div className="space-y-3">
-              {recent.map((r) => (
-                <div key={r._id} className="surface flex flex-wrap items-center gap-3 rounded-2xl p-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-[#172B45]">{r.recipientName} <span className="ml-1 rounded-full bg-[#8D263D] px-2 py-0.5 text-xs font-extrabold text-white">{r.bloodGroup}</span></p>
-                    <p className="text-xs text-[#46536A]">{r.recipientUpazila}, {r.recipientDistrict} · {r.donationDate} {r.donationTime} · <span className="capitalize font-semibold">{r.status}</span>{r.donorName ? ` · Donor: ${r.donorName}` : ""}</p>
-                  </div>
-                  <div className="flex gap-1.5">
-                    <Link href={`/donation-requests/${r._id}`} className="rounded-lg bg-[#172B45] p-2 text-white" title="View"><Eye size={15} /></Link>
-                    <Link href={`/dashboard/edit-donation-request/${r._id}`} className="rounded-lg bg-slate-200 p-2 text-[#172B45]" title="Edit"><Pencil size={15} /></Link>
-                    <button onClick={() => handleDelete(r)} disabled={busyId === r._id} className="rounded-lg bg-red-100 p-2 text-red-700 disabled:opacity-50" title="Delete"><Trash2 size={15} /></button>
-                    {r.status === "inprogress" && (
-                      <>
-                        <button onClick={() => handleStatus(r, "done")} disabled={busyId === r._id} className="rounded-lg bg-[#39836A] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Done</button>
-                        <button onClick={() => handleStatus(r, "canceled")} disabled={busyId === r._id} className="rounded-lg bg-[#8D263D] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Cancel</button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
+        <>
+          {/* Quick Actions */}
+          <section aria-label="Quick actions" className="surface mt-5 rounded-3xl p-5 sm:p-6">
+            <h2 className="text-lg font-extrabold text-[#172B45]">Quick Actions</h2>
+            <p className="mt-0.5 text-sm text-[#46536A]">The most common donor tasks, one tap away.</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <Link href="/dashboard/create-donation-request" className="group rounded-2xl border border-[#DCE3EA] bg-white p-4 transition hover:border-[#8D263D] hover:bg-[#F1E8EB]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#8D263D] text-white"><PlusCircle size={19} /></span>
+                <span className="mt-3 block text-sm font-extrabold text-[#172B45] group-hover:text-[#8D263D]">New Request</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-[#46536A]">Post a blood need</span>
+              </Link>
+              <Link href="/search" className="group rounded-2xl border border-[#DCE3EA] bg-white p-4 transition hover:border-[#8D263D] hover:bg-[#F1E8EB]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#172B45] text-white"><Search size={19} /></span>
+                <span className="mt-3 block text-sm font-extrabold text-[#172B45] group-hover:text-[#8D263D]">Find Donors</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-[#46536A]">Search by group & area</span>
+              </Link>
+              <Link href="/donation-requests" className="group rounded-2xl border border-[#DCE3EA] bg-white p-4 transition hover:border-[#8D263D] hover:bg-[#F1E8EB]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#39836A] text-white"><Droplets size={19} /></span>
+                <span className="mt-3 block text-sm font-extrabold text-[#172B45] group-hover:text-[#8D263D]">Pending Requests</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-[#46536A]">Donate to someone in need</span>
+              </Link>
+              <Link href="/funding" className="group rounded-2xl border border-[#DCE3EA] bg-white p-4 transition hover:border-[#8D263D] hover:bg-[#F1E8EB]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-white"><HandCoins size={19} /></span>
+                <span className="mt-3 block text-sm font-extrabold text-[#172B45] group-hover:text-[#8D263D]">Give Fund</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-[#46536A]">Support the mission</span>
+              </Link>
             </div>
-          ) : <div className="surface rounded-3xl px-6 py-10 text-center text-[#46536A]">No donation requests yet. <Link href="/dashboard/create-donation-request" className="font-bold text-[#8D263D]">Create one</Link>.</div>}
-        </div>
+          </section>
+
+          {/* Recent requests */}
+          <div className="mt-6">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-extrabold text-[#172B45]">My recent donation requests</h2>
+              <Link href="/dashboard/my-donation-requests" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#8D263D] hover:underline">View all requests <ArrowRight size={15} /></Link>
+            </div>
+            {recent.length ? (
+              <RequestTable requests={recent} mode="mine" currentEmail={user.email} onDelete={handleDelete} onStatus={handleStatus} busyId={busyId} />
+            ) : (
+              <div className="surface rounded-3xl px-6 py-12 text-center sm:py-14">
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F7F8FA] text-[#8D263D] ring-1 ring-[#DCE3EA]"><ClipboardList size={28} /></span>
+                <h3 className="mt-5 text-xl font-extrabold text-[#172B45]">No donation requests yet</h3>
+                <p className="mx-auto mt-2 max-w-md text-[0.95rem] leading-relaxed text-[#354052]">When you create a donation request it will appear here. You can track its status, see the assigned donor, and mark it done once the donation is complete.</p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <Link href="/dashboard/create-donation-request" className="inline-flex items-center gap-2 rounded-full bg-[#8D263D] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#172B45] transition"><PlusCircle size={16} /> Create Donation Request</Link>
+                  <Link href="/donation-requests" className="inline-flex items-center gap-2 rounded-full border border-[#DCE3EA] bg-white px-6 py-3 text-sm font-bold text-[#172B45] hover:border-[#8D263D] transition"><Droplets size={16} className="text-[#8D263D]" /> Browse Pending Requests</Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
       )}
 
       {(isAdmin || isVolunteer) && (
