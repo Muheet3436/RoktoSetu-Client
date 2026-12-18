@@ -14,7 +14,7 @@ function DetailRow({ Icon, label, value }) {
     <div className="flex gap-3 border-b border-[#DCE3EA] py-3.5 last:border-0">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F7F8FA] text-[#8D263D]"><Icon size={17} /></span>
       <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-[#46536A]">{label}</p>
         <p className="font-semibold text-[#172B45]">{value || "—"}</p>
       </div>
     </div>
@@ -66,8 +66,8 @@ function DonationRequestDetailInner({ params }) {
     finally { setBusyStatus(false); }
   }
 
-  if (isPending || loading || !session?.user) return <div className="flex items-center justify-center py-24 text-slate-500"><Loader2 className="mr-2 animate-spin" size={20} /> Loading donation request…</div>;
-  if (!request) return <main className="mx-auto max-w-3xl px-5 py-16 text-center text-slate-500">Donation request not found.</main>;
+  if (isPending || loading || !session?.user) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading donation request…</div>;
+  if (!request) return <main className="mx-auto max-w-3xl px-5 py-16 text-center text-[#46536A]">Donation request not found.</main>;
 
   const me = session.user;
   const isOwner = request.requesterEmail === me.email;
@@ -82,7 +82,7 @@ function DonationRequestDetailInner({ params }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-[#172B45] sm:text-3xl">{request.recipientName}</h1>
-            <p className="mt-1 flex items-center gap-1.5 text-slate-500"><MapPin size={15} /> {request.address}, {request.recipientUpazila}, {request.recipientDistrict}</p>
+            <p className="mt-1 flex items-center gap-1.5 text-[#46536A]"><MapPin size={15} /> {request.address}, {request.recipientUpazila}, {request.recipientDistrict}</p>
           </div>
           <div className="flex items-center gap-2">
             <BloodBadge group={request.bloodGroup} />
@@ -103,7 +103,7 @@ function DonationRequestDetailInner({ params }) {
           <button onClick={() => setModal(true)} className="mt-6 w-full rounded-full bg-[#8D263D] py-3.5 font-bold text-white hover:bg-[#172B45] transition sm:w-auto sm:px-10">Donate Blood</button>
         )}
         {request.status === "pending" && !canDonate && (
-          <p className="mt-6 text-sm text-slate-500">{isOwner ? "This is your request — waiting for a donor to accept it." : "Only registered donors can accept this request."}</p>
+          <p className="mt-6 text-sm text-[#46536A]">{isOwner ? "This is your request — waiting for a donor to accept it." : "Only registered donors can accept this request."}</p>
         )}
         {canManageStatus && request.status === "inprogress" && (
           <div className="mt-6 flex flex-wrap gap-3">
@@ -120,10 +120,10 @@ function DonationRequestDetailInner({ params }) {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Confirm donation">
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
             <h2 className="text-xl font-extrabold text-[#172B45]">Confirm your donation</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">You are about to accept the donation request for <strong>{request.recipientName}</strong> ({request.bloodGroup}) on {request.donationDate} at {request.donationTime}. Your donor information will be saved on this request.</p>
+            <p className="mt-2 text-sm leading-relaxed text-[#354052]">You are about to accept the donation request for <strong>{request.recipientName}</strong> ({request.bloodGroup}) on {request.donationDate} at {request.donationTime}. Your donor information will be saved on this request.</p>
             <div className="mt-5 space-y-2 rounded-2xl bg-[#F7F8FA] p-4 text-sm">
-              <p><span className="font-bold text-slate-500">Donor name:</span> <span className="font-semibold text-[#172B45]">{me.name}</span> <span className="text-xs text-slate-400">(read only)</span></p>
-              <p className="break-all"><span className="font-bold text-slate-500">Donor email:</span> <span className="font-semibold text-[#172B45]">{me.email}</span> <span className="text-xs text-slate-400">(read only)</span></p>
+              <p><span className="font-bold text-[#46536A]">Donor name:</span> <span className="font-semibold text-[#172B45]">{me.name}</span> <span className="text-xs text-[#596579]">(read only)</span></p>
+              <p className="break-all"><span className="font-bold text-[#46536A]">Donor email:</span> <span className="font-semibold text-[#172B45]">{me.email}</span> <span className="text-xs text-[#596579]">(read only)</span></p>
             </div>
             <div className="mt-6 flex gap-3">
               <button onClick={() => setModal(false)} disabled={accepting} className="flex-1 rounded-full border border-[#DCE3EA] py-3 font-bold text-[#172B45] hover:bg-[#F7F8FA] disabled:opacity-50">Cancel</button>
@@ -136,4 +136,4 @@ function DonationRequestDetailInner({ params }) {
   );
 }
 
-export default function Page(props) { return <Suspense fallback={<div className="py-24 text-center text-slate-500">Loading...</div>}><DonationRequestDetailInner {...props} /></Suspense>; }
+export default function Page(props) { return <Suspense fallback={<div className="py-24 text-center text-[#46536A]">Loading...</div>}><DonationRequestDetailInner {...props} /></Suspense>; }

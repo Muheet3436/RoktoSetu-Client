@@ -38,13 +38,13 @@ export default function ImageUpload({ value, onChange, label = "Upload image" })
           <button type="button" onClick={() => onChange("")} aria-label="Remove image" className="absolute right-2 top-2 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/60 p-2 text-white hover:bg-red-600"><X size={16} /></button>
         </div>
       ) : (
-        <button type="button" disabled={uploading} onClick={() => inputRef.current?.click()} className="flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-teal-950/20 dark:border-white/20 px-4 py-6 text-center text-slate-500 hover:border-[#0B5146] transition sm:max-w-sm">
+        <button type="button" disabled={uploading} onClick={() => inputRef.current?.click()} className="flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-teal-950/20 dark:border-white/20 px-4 py-6 text-center text-[#46536A] hover:border-[#8D263D] transition sm:max-w-sm">
           {uploading ? <Loader2 className="animate-spin" size={24} /> : <ImagePlus size={24} />}
           <span className="text-sm font-medium">{uploading ? "Uploading…" : "Choose an image (max 5 MB)"}</span>
         </button>
       )}
       {value && (
-        <button type="button" onClick={() => inputRef.current?.click()} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#0B5146] dark:text-[#D9A441] hover:underline">Change image</button>
+        <button type="button" onClick={() => inputRef.current?.click()} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#8D263D] hover:underline">Change image</button>
       )}
       <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden onChange={handleFile} />
     </div>

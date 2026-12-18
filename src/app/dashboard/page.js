@@ -13,7 +13,7 @@ function StatCard({ Icon, label, value, color }) {
     <div className="surface rounded-3xl p-6">
       <span className={`flex h-11 w-11 items-center justify-center rounded-2xl text-white ${color}`}><Icon size={20} /></span>
       <p className="mt-4 text-3xl font-extrabold text-[#172B45]">{value}</p>
-      <p className="mt-1 text-sm font-semibold text-slate-500">{label}</p>
+      <p className="mt-1 text-sm font-semibold text-[#46536A]">{label}</p>
     </div>
   );
 }
@@ -32,7 +32,7 @@ function Bars({ stats }) {
       <div className="mt-5 space-y-4">
         {rows.map((r) => (
           <div key={r.label} className="grid grid-cols-[110px_1fr_36px] items-center gap-3 text-sm">
-            <span className="font-semibold text-slate-600">{r.label}</span>
+            <span className="font-semibold text-[#354052]">{r.label}</span>
             <div className="h-3 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${r.color} transition-all`} style={{ width: `${(r.value / max) * 100}%` }} /></div>
             <span className="text-right font-bold text-[#172B45]">{r.value}</span>
           </div>
@@ -83,7 +83,7 @@ export default function DashboardHome() {
     finally { setBusyId(null); }
   }
 
-  if (loading || !user) return <div className="flex items-center justify-center py-24 text-slate-500"><Loader2 className="mr-2 animate-spin" size={20} /> Loading dashboard…</div>;
+  if (loading || !user) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading dashboard…</div>;
 
   const isAdmin = user.role === "admin";
   const isVolunteer = user.role === "volunteer";
@@ -93,7 +93,7 @@ export default function DashboardHome() {
       <div className="surface rounded-3xl p-6">
         <p className="text-sm font-bold uppercase tracking-widest text-[#8D263D]">{isAdmin ? "Admin overview" : isVolunteer ? "Volunteer overview" : "Welcome back"}</p>
         <h2 className="mt-1 text-2xl font-extrabold text-[#172B45]">Hello, {user.name || "friend"}</h2>
-        <p className="mt-1 capitalize text-slate-500">{user.role} account {user.bloodGroup ? `· ${user.bloodGroup}` : ""} {user.district ? `· ${user.district}` : ""}</p>
+        <p className="mt-1 capitalize text-[#46536A]">{user.role} account {user.bloodGroup ? `· ${user.bloodGroup}` : ""} {user.district ? `· ${user.district}` : ""}</p>
         {user.status === "blocked" && <p className="mt-3 rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700">Your account is blocked. You cannot create donation requests or perform restricted actions. Please contact an administrator.</p>}
       </div>
 
@@ -136,7 +136,7 @@ export default function DashboardHome() {
                 <div key={r._id} className="surface flex flex-wrap items-center gap-3 rounded-2xl p-4">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold text-[#172B45]">{r.recipientName} <span className="ml-1 rounded-full bg-[#8D263D] px-2 py-0.5 text-xs font-extrabold text-white">{r.bloodGroup}</span></p>
-                    <p className="text-xs text-slate-500">{r.recipientUpazila}, {r.recipientDistrict} · {r.donationDate} {r.donationTime} · <span className="capitalize font-semibold">{r.status}</span>{r.donorName ? ` · Donor: ${r.donorName}` : ""}</p>
+                    <p className="text-xs text-[#46536A]">{r.recipientUpazila}, {r.recipientDistrict} · {r.donationDate} {r.donationTime} · <span className="capitalize font-semibold">{r.status}</span>{r.donorName ? ` · Donor: ${r.donorName}` : ""}</p>
                   </div>
                   <div className="flex gap-1.5">
                     <Link href={`/donation-requests/${r._id}`} className="rounded-lg bg-[#172B45] p-2 text-white" title="View"><Eye size={15} /></Link>
@@ -152,7 +152,7 @@ export default function DashboardHome() {
                 </div>
               ))}
             </div>
-          ) : <div className="surface rounded-3xl px-6 py-10 text-center text-slate-500">No donation requests yet. <Link href="/dashboard/create-donation-request" className="font-bold text-[#8D263D]">Create one</Link>.</div>}
+          ) : <div className="surface rounded-3xl px-6 py-10 text-center text-[#46536A]">No donation requests yet. <Link href="/dashboard/create-donation-request" className="font-bold text-[#8D263D]">Create one</Link>.</div>}
         </div>
       )}
 

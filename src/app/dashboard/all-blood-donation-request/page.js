@@ -49,14 +49,14 @@ export default function AllBloodDonationRequestPage() {
     finally { setBusyId(null); }
   }
 
-  if (loading || !user) return <div className="flex items-center justify-center py-24 text-slate-500"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
+  if (loading || !user) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
   const isAdmin = user.role === "admin";
   const isVolunteer = user.role === "volunteer";
   if (!isAdmin && !isVolunteer) return <DashboardShell title="All Donation Requests" user={user}><div className="surface rounded-3xl px-6 py-12 text-center font-semibold text-red-700">Access denied. Admin or volunteer role required.</div></DashboardShell>;
 
   return (
     <DashboardShell title="All Blood Donation Requests" user={user}>
-      <p className="mb-4 text-sm text-slate-500">
+      <p className="mb-4 text-sm text-[#46536A]">
         {isAdmin ? "Manage every donation request — view, filter, edit content, delete, and update status." : "Volunteers can view, filter and update donation status. Editing content and deleting are restricted to owners and admins."}
       </p>
       <div className="mb-5">
@@ -65,7 +65,7 @@ export default function AllBloodDonationRequestPage() {
           {DONATION_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
         </select>
       </div>
-      {fetching ? <div className="py-14 text-center text-slate-500">Loading requests…</div> : (
+      {fetching ? <div className="py-14 text-center text-[#46536A]">Loading requests…</div> : (
         <RequestTable requests={requests} mode={isAdmin ? "admin" : "volunteer"} currentEmail={user.email} onDelete={handleDelete} onStatus={handleStatus} busyId={busyId} />
       )}
       {pages > 1 && (

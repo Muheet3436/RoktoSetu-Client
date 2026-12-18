@@ -22,13 +22,13 @@ function AuthPanel() {
       </div>
       <div className="relative flex-1 px-10 pb-10">
         <h2 className="text-4xl font-extrabold leading-tight">Connecting Lives. Inspiring Hope.</h2>
-        <p className="mt-4 max-w-md text-slate-300">Log in to manage donation requests, find donors near you, and support the community.</p>
+        <p className="mt-4 max-w-md text-[#DCE4EF]">Log in to manage donation requests, find donors near you, and support the community.</p>
         <div className="relative mt-10 overflow-hidden rounded-[1.6rem] border border-white/15 bg-white/10 p-6">
           <p className="text-5xl font-extrabold text-[#D96C70]">3 lives</p>
           <p className="mt-3 text-sm leading-relaxed text-slate-200">One unit of blood can help save up to three lives. Your next donation could be someone&apos;s second chance.</p>
         </div>
       </div>
-      <p className="relative px-10 pb-8 text-xs font-semibold text-slate-400">RoktoSetu · Blood Donation Management Platform</p>
+      <p className="relative px-10 pb-8 text-xs font-semibold text-[#C9D4E2]">RoktoSetu · Blood Donation Management Platform</p>
     </div>
   );
 }
@@ -63,7 +63,7 @@ function LoginForm() {
           {searchParams.get("registered") && <p className="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-800">Account created successfully. Please log in.</p>}
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#8D263D]">Welcome back</p>
           <h1 className="mt-2 text-4xl font-extrabold text-[#172B45]">Login to RoktoSetu</h1>
-          <p className="mt-2 text-slate-500">Use your registered email and password.</p>
+          <p className="mt-2 text-[#46536A]">Use your registered email and password.</p>
           <form onSubmit={handleLogin} className="mt-8 space-y-5">
             <div>
               <label className="mb-2 block text-sm font-bold text-[#172B45]" htmlFor="email">Email</label>
@@ -73,12 +73,12 @@ function LoginForm() {
               <label className="mb-2 block text-sm font-bold text-[#172B45]" htmlFor="password">Password</label>
               <div className="relative">
                 <input id="password" name="password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" className={`${inputCls} pr-12`} autoComplete="current-password" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-500 hover:text-[#172B45] transition">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#46536A] hover:text-[#172B45] transition">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
               </div>
             </div>
             <button disabled={loading} className="w-full rounded-full bg-[#8D263D] py-3.5 font-bold text-white shadow hover:bg-[#172B45] disabled:opacity-60 transition">{loading ? "Logging in…" : "Login"}</button>
           </form>
-          <p className="mt-6 text-center text-sm text-slate-600">New to RoktoSetu? <Link href="/register" className="font-bold text-[#8D263D] hover:underline">Create an account</Link></p>
+          <p className="mt-6 text-center text-sm text-[#354052]">New to RoktoSetu? <Link href="/register" className="font-bold text-[#8D263D] hover:underline">Create an account</Link></p>
         </div>
       </div>
     </main>
@@ -86,5 +86,5 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
-  return <Suspense fallback={<div className="py-24 text-center text-slate-500">Loading…</div>}><LoginForm /></Suspense>;
+  return <Suspense fallback={<div className="py-24 text-center text-[#46536A]">Loading…</div>}><LoginForm /></Suspense>;
 }

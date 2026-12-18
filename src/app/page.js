@@ -60,12 +60,12 @@ export default function HomePage() {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.18em] text-[#D96C70]"><BloodDrop size={13} /> RoktoSetu</p>
             <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">Connecting Lives.<br /><span className="text-[#D96C70]">Inspiring Hope.</span></h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">A trusted bridge between blood donors, patients, hospitals and volunteers across Bangladesh. Find a donor, post an urgent request, or support the mission.</p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#DCE4EF]">A trusted bridge between blood donors, patients, hospitals and volunteers across Bangladesh. Find a donor, post an urgent request, or support the mission.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={session?.user ? "/dashboard/create-donation-request" : "/register"} className="inline-flex items-center gap-2 rounded-full bg-[#8D263D] px-7 py-3.5 font-bold shadow-lg hover:bg-[#a8324c] transition"><UserPlus size={18} /> Join as a Donor</Link>
               <Link href="/search" className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-bold text-[#172B45] hover:bg-[#F7F8FA] transition"><Search size={18} /> Search Donors</Link>
             </div>
-            <p className="mt-6 flex items-center gap-2 text-sm text-slate-400"><ShieldCheck size={16} className="text-[#39836A]" /> Verified accounts · Role-based access · Secure donations</p>
+            <p className="mt-6 flex items-center gap-2 text-sm text-[#C9D4E2]"><ShieldCheck size={16} className="text-[#39836A]" /> Verified accounts · Role-based access · Secure donations</p>
           </div>
           <div className="relative mx-auto w-full max-w-md" aria-hidden="true">
             <div className="surface relative overflow-hidden rounded-[2rem] p-8 text-[#202938] shadow-2xl">
@@ -79,7 +79,7 @@ export default function HomePage() {
                   {["A+", "O-", "B+", "AB+"].map((g) => (
                     <div key={g} className="rounded-2xl border border-[#DCE3EA] bg-[#F7F8FA] py-4">
                       <p className="text-lg font-extrabold text-[#8D263D]">{g}</p>
-                      <p className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">Donors needed</p>
+                      <p className="text-[0.65rem] font-bold uppercase tracking-wide text-[#46536A]">Donors needed</p>
                     </div>
                   ))}
                 </div>
@@ -88,12 +88,12 @@ export default function HomePage() {
                     <div key={r._id} className="flex items-center justify-between rounded-2xl border border-[#DCE3EA] px-4 py-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-[#172B45]">{r.recipientName}</p>
-                        <p className="truncate text-xs text-slate-500">{r.recipientUpazila}, {r.recipientDistrict}</p>
+                        <p className="truncate text-xs text-[#46536A]">{r.recipientUpazila}, {r.recipientDistrict}</p>
                       </div>
                       <BloodBadge group={r.bloodGroup} />
                     </div>
                   ))}
-                  {!featured.length && <p className="rounded-2xl border border-[#DCE3EA] bg-[#F7F8FA] px-4 py-3 text-sm text-slate-500">Pending requests will appear here as soon as they are posted.</p>}
+                  {!featured.length && <p className="rounded-2xl border border-[#DCE3EA] bg-[#F7F8FA] px-4 py-3 text-sm text-[#46536A]">Pending requests will appear here as soon as they are posted.</p>}
                 </div>
                 <Link href="/donation-requests" className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-[#8D263D] hover:underline">View all donation requests <ArrowRight size={16} /></Link>
               </div>
@@ -107,7 +107,7 @@ export default function HomePage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {statCards.map((s) => (
             <div key={s.label} className="surface rounded-3xl p-6">
-              <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-500"><Droplets size={16} className="text-[#8D263D]" /> {s.label}</p>
+              <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#46536A]"><Droplets size={16} className="text-[#8D263D]" /> {s.label}</p>
               <p className="mt-2 text-3xl font-extrabold text-[#172B45]">{s.value}</p>
             </div>
           ))}
@@ -125,7 +125,7 @@ export default function HomePage() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#172B45] text-white"><Icon size={22} /></span>
                 <p className="mt-4 text-xs font-extrabold uppercase tracking-widest text-[#D96C70]">Step {i + 1}</p>
                 <h3 className="mt-1 text-xl font-extrabold text-[#172B45]">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#354052]">{text}</p>
               </div>
             ))}
           </div>
@@ -148,20 +148,20 @@ export default function HomePage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="truncate text-lg font-extrabold text-[#172B45]">{r.recipientName}</h3>
-                    <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500"><MapPin size={14} /> {r.recipientUpazila}, {r.recipientDistrict}</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-sm text-[#46536A]"><MapPin size={14} /> {r.recipientUpazila}, {r.recipientDistrict}</p>
                   </div>
                   <BloodBadge group={r.bloodGroup} />
                 </div>
-                <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
+                <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#354052]">
                   <span className="inline-flex items-center gap-1.5"><Calendar size={14} /> {r.donationDate} · {r.donationTime}</span>
                 </p>
-                <p className="mt-1 truncate text-sm text-slate-500">{r.hospitalName}</p>
+                <p className="mt-1 truncate text-sm text-[#46536A]">{r.hospitalName}</p>
                 <Link href={`/donation-requests/${r._id}`} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#172B45] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#8D263D] transition">View Details <ArrowRight size={15} /></Link>
               </article>
             ))}
           </div>
         ) : (
-          <div className="surface mt-8 rounded-3xl px-6 py-12 text-center text-slate-500">No pending requests right now. Be the first to post one.</div>
+          <div className="surface mt-8 rounded-3xl px-6 py-12 text-center text-[#46536A]">No pending requests right now. Be the first to post one.</div>
         )}
       </section>
 
@@ -171,12 +171,12 @@ export default function HomePage() {
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#D96C70]">Why blood donation matters</p>
             <h2 className="mt-3 text-3xl font-extrabold leading-tight">Every unit counts. Every donor matters.</h2>
-            <p className="mt-4 leading-relaxed text-slate-300">Blood cannot be manufactured — it can only be given. One donation can help save up to three lives, supporting patients in surgery, cancer care, childbirth and emergency treatment. Regular donors keep hospitals ready for the moments that matter most.</p>
+            <p className="mt-4 leading-relaxed text-[#DCE4EF]">Blood cannot be manufactured — it can only be given. One donation can help save up to three lives, supporting patients in surgery, cancer care, childbirth and emergency treatment. Regular donors keep hospitals ready for the moments that matter most.</p>
           </div>
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#D96C70]">Community impact</p>
             <h2 className="mt-3 text-3xl font-extrabold leading-tight">A network built on generosity</h2>
-            <p className="mt-4 leading-relaxed text-slate-300">RoktoSetu volunteers coordinate requests, donors respond within hours, and community funding keeps support flowing where it is needed most — across districts and upazilas, powered by people.</p>
+            <p className="mt-4 leading-relaxed text-[#DCE4EF]">RoktoSetu volunteers coordinate requests, donors respond within hours, and community funding keeps support flowing where it is needed most — across districts and upazilas, powered by people.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/register" className="rounded-full bg-[#8D263D] px-6 py-3 font-bold hover:bg-[#a8324c]">Become a Donor</Link>
               <Link href="/funding" className="rounded-full bg-white px-6 py-3 font-bold text-[#172B45] hover:bg-slate-100">Support with Funding</Link>

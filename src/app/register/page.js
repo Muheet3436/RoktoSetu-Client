@@ -23,7 +23,7 @@ function AuthPanel() {
       </div>
       <div className="relative flex-1 px-10 pb-10">
         <h2 className="text-4xl font-extrabold leading-tight">Be someone&apos;s reason to smile.</h2>
-        <p className="mt-4 max-w-md text-slate-300">Register as a donor with your blood group and location. Hospitals and patients can then find you when it matters.</p>
+        <p className="mt-4 max-w-md text-[#DCE4EF]">Register as a donor with your blood group and location. Hospitals and patients can then find you when it matters.</p>
         <div className="relative mt-10 grid grid-cols-3 gap-3">
           {BLOOD_GROUPS.slice(0, 3).map((g) => (
             <div key={g} className="rounded-2xl border border-white/15 bg-white/10 py-5 text-center">
@@ -31,9 +31,9 @@ function AuthPanel() {
             </div>
           ))}
         </div>
-        <p className="mt-4 text-sm text-slate-300/80">All eight blood groups are welcome — every donor counts.</p>
+        <p className="mt-4 text-sm text-[#DCE4EF]">All eight blood groups are welcome — every donor counts.</p>
       </div>
-      <p className="relative px-10 pb-8 text-xs font-semibold text-slate-400">Admin & volunteer roles are assigned by the platform team.</p>
+      <p className="relative px-10 pb-8 text-xs font-semibold text-[#C9D4E2]">Admin & volunteer roles are assigned by the platform team.</p>
     </div>
   );
 }
@@ -83,7 +83,7 @@ function RegisterForm() {
         <div className="mx-auto w-full max-w-md">
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#8D263D]">Create your account</p>
           <h1 className="mt-2 text-4xl font-extrabold text-[#172B45]">Join as a Donor</h1>
-          <p className="mt-2 text-slate-500">Every account starts as a donor. Admin and volunteer roles are assigned manually.</p>
+          <p className="mt-2 text-[#46536A]">Every account starts as a donor. Admin and volunteer roles are assigned manually.</p>
           <form onSubmit={handleRegister} className="mt-8 space-y-5">
             <div>
               <label className={labelCls} htmlFor="name">Full Name</label>
@@ -97,7 +97,7 @@ function RegisterForm() {
               <label className={labelCls} htmlFor="password">Password</label>
               <div className="relative">
                 <input id="password" name="password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters, with upper & lower case" className={`${inputCls} pr-12`} autoComplete="new-password" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-500 hover:text-[#172B45] transition">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#46536A] hover:text-[#172B45] transition">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
               </div>
             </div>
             <div>
@@ -115,7 +115,7 @@ function RegisterForm() {
             <ImageUpload value={image} onChange={setImage} label="Avatar (optional)" />
             <button disabled={loading} className="w-full rounded-full bg-[#8D263D] py-3.5 font-bold text-white shadow hover:bg-[#172B45] disabled:opacity-60 transition">{loading ? "Creating account…" : "Register as Donor"}</button>
           </form>
-          <p className="mt-6 text-center text-sm text-slate-600">Already have an account? <Link href="/login" className="font-bold text-[#8D263D] hover:underline">Login</Link></p>
+          <p className="mt-6 text-center text-sm text-[#354052]">Already have an account? <Link href="/login" className="font-bold text-[#8D263D] hover:underline">Login</Link></p>
         </div>
       </div>
     </main>
@@ -123,5 +123,5 @@ function RegisterForm() {
 }
 
 export default function RegisterPage() {
-  return <Suspense fallback={<div className="py-24 text-center text-slate-500">Loading…</div>}><RegisterForm /></Suspense>;
+  return <Suspense fallback={<div className="py-24 text-center text-[#46536A]">Loading…</div>}><RegisterForm /></Suspense>;
 }

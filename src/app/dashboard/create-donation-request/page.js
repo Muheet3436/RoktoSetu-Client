@@ -27,7 +27,7 @@ export default function CreateDonationRequestPage() {
     finally { setSaving(false); }
   }
 
-  if (loading || !user) return <div className="flex items-center justify-center py-24 text-slate-500"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
+  if (loading || !user) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
 
   return (
     <DashboardShell title="Create Donation Request" user={user}>

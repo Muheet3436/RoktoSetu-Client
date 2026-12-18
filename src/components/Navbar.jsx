@@ -25,7 +25,7 @@ export function Logo() {
       </span>
       <span className="leading-none">
         <span className="block text-[1.3rem] font-extrabold tracking-tight text-[#172B45]">Rokto<span className="text-[#8D263D]">Setu</span></span>
-        <span className="mt-0.5 block text-[0.6rem] font-bold uppercase tracking-[0.14em] text-slate-500">Connecting Lives</span>
+        <span className="mt-0.5 block text-[0.6rem] font-bold uppercase tracking-[0.14em] text-[#46536A]">Connecting Lives</span>
       </span>
     </Link>
   );
@@ -65,7 +65,7 @@ export default function Navbar() {
       ];
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const linkCls = (href) =>
-    `relative px-1 py-2 text-[0.95rem] font-semibold transition ${isActive(href) ? "text-[#8D263D]" : "text-[#4b5c57] hover:text-[#172B45]"} after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-[#8D263D] after:transition-all ${isActive(href) ? "after:w-full" : "after:w-0 hover:after:w-full"}`;
+    `relative px-1 py-2 text-[0.95rem] font-semibold transition ${isActive(href) ? "text-[#8D263D]" : "text-[#22344C] hover:text-[#172B45]"} after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-[#8D263D] after:transition-all ${isActive(href) ? "after:w-full" : "after:w-0 hover:after:w-full"}`;
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#DCE3EA] bg-white/90 backdrop-blur-xl">
@@ -88,13 +88,13 @@ export default function Navbar() {
                   ) : (
                     <span className="flex h-8.5 w-8.5 items-center justify-center rounded-full bg-[#8D263D] text-sm font-extrabold text-white">{(user.name || "U").charAt(0).toUpperCase()}</span>
                   )}
-                  <ChevronDown size={15} className="text-slate-500" />
+                  <ChevronDown size={15} className="text-[#46536A]" />
                 </button>
                 {dropdown && (
                   <div className="surface absolute right-0 z-50 mt-2 w-56 rounded-2xl p-2 shadow-xl" role="menu">
                     <div className="px-3 py-2">
                       <p className="truncate text-sm font-extrabold text-[#172B45]">{user.name}</p>
-                      <p className="truncate text-xs capitalize text-slate-500">{user.role} · {user.email}</p>
+                      <p className="truncate text-xs capitalize text-[#46536A]">{user.role} · {user.email}</p>
                     </div>
                     <Link href="/dashboard/profile" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#F7F8FA]" onClick={() => setDropdown(false)}><User size={16} /> Profile</Link>
                     <Link href="/dashboard" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#F7F8FA]" onClick={() => setDropdown(false)}><LayoutDashboard size={16} /> Dashboard</Link>

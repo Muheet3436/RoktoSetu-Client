@@ -21,7 +21,7 @@ export function BloodBadge({ group }) {
 
 // Shared requests table. `mode`: mine | admin | volunteer | public
 export default function RequestTable({ requests, mode, currentEmail, onDelete, onStatus, busyId }) {
-  if (!requests.length) return <div className="surface rounded-3xl px-6 py-14 text-center text-slate-500">No donation requests found.</div>;
+  if (!requests.length) return <div className="surface rounded-3xl px-6 py-14 text-center text-[#46536A]">No donation requests found.</div>;
   return (
     <div className="surface overflow-x-auto rounded-3xl">
       <table className="w-full min-w-180 border-separate border-spacing-0 text-left text-sm">
@@ -42,15 +42,15 @@ export default function RequestTable({ requests, mode, currentEmail, onDelete, o
               <tr key={r._id} className="border-t border-[#DCE3EA] align-top hover:bg-[#F7F8FA]">
                 <td className="px-4 py-3.5">
                   <p className="font-bold text-[#172B45]">{r.recipientName}</p>
-                  <p className="text-xs text-slate-500">{r.hospitalName}</p>
+                  <p className="text-xs text-[#46536A]">{r.hospitalName}</p>
                 </td>
                 <td className="px-4 py-3.5 whitespace-nowrap">{r.recipientUpazila}, {r.recipientDistrict}</td>
                 <td className="px-4 py-3.5"><BloodBadge group={r.bloodGroup} /></td>
-                <td className="px-4 py-3.5 whitespace-nowrap">{r.donationDate}<br /><span className="text-xs text-slate-500">{r.donationTime}</span></td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{r.donationDate}<br /><span className="text-xs text-[#46536A]">{r.donationTime}</span></td>
                 <td className="px-4 py-3.5"><StatusBadge status={r.status} /></td>
                 <td className="px-4 py-3.5 whitespace-nowrap">
                   {r.status === "inprogress" || r.status === "done" ? (
-                    r.donorName ? <span>{r.donorName}<br /><span className="text-xs text-slate-500">{r.donorEmail}</span></span> : "—"
+                    r.donorName ? <span>{r.donorName}<br /><span className="text-xs text-[#46536A]">{r.donorEmail}</span></span> : "—"
                   ) : "—"}
                 </td>
                 <td className="px-4 py-3.5">

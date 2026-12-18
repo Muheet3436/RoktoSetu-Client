@@ -27,11 +27,11 @@ export default function DonationForm({ value, onChange, onSubmit, requesterName,
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelCls} htmlFor="requesterName">Requester Name</label>
-          <input id="requesterName" value={requesterName || ""} readOnly disabled className={`${inputCls} bg-slate-100 text-slate-500`} />
+          <input id="requesterName" value={requesterName || ""} readOnly disabled className={`${inputCls} bg-slate-100 text-[#46536A]`} />
         </div>
         <div>
           <label className={labelCls} htmlFor="requesterEmail">Requester Email</label>
-          <input id="requesterEmail" value={requesterEmail || ""} readOnly disabled className={`${inputCls} bg-slate-100 text-slate-500`} />
+          <input id="requesterEmail" value={requesterEmail || ""} readOnly disabled className={`${inputCls} bg-slate-100 text-[#46536A]`} />
         </div>
       </div>
       <div>
@@ -74,7 +74,7 @@ export default function DonationForm({ value, onChange, onSubmit, requesterName,
         <label className={labelCls} htmlFor="requestMessage">Request Message</label>
         <textarea id="requestMessage" required rows={4} value={value.requestMessage} onChange={(e) => set("requestMessage", e.target.value)} placeholder="Why is blood needed? Any special instructions…" className={inputCls} />
       </div>
-      <p className="text-sm text-slate-500">Status will be set to <span className="font-bold text-[#172B45]">pending</span> automatically.</p>
+      <p className="text-sm text-[#46536A]">Status will be set to <span className="font-bold text-[#172B45]">pending</span> automatically.</p>
       <button type="submit" disabled={saving} className="w-full rounded-full bg-[#8D263D] py-3.5 font-bold text-white hover:bg-[#172B45] disabled:opacity-60 sm:w-auto sm:px-10">{saving ? "Saving…" : submitLabel}</button>
     </form>
   );

@@ -67,20 +67,20 @@ function FundingInner() {
     finally { setPaying(false); }
   }
 
-  if (isPending) return <div className="flex items-center justify-center py-24 text-slate-500"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
+  if (isPending) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-12 lg:px-8">
       <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#8D263D]">Community funding</p>
       <h1 className="mt-2 text-3xl font-extrabold text-[#172B45] sm:text-4xl">Funding</h1>
-      <p className="mt-2 max-w-2xl text-slate-600">Every successful contribution is listed below and counted in the total. Payments are processed securely and verified on the server.</p>
+      <p className="mt-2 max-w-2xl text-[#354052]">Every successful contribution is listed below and counted in the total. Payments are processed securely and verified on the server.</p>
 
       <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_360px]">
         <div>
           <div className="surface rounded-3xl p-6">
-            <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-500"><HandCoins size={16} className="text-[#8D263D]" /> Total funding received</p>
+            <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#46536A]"><HandCoins size={16} className="text-[#8D263D]" /> Total funding received</p>
             <p className="mt-2 text-4xl font-extrabold text-[#172B45]">${Number(totalFunding).toLocaleString()}</p>
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500"><ShieldCheck size={13} className="text-[#39836A]" /> Only verified, successful payments are recorded.</p>
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-[#46536A]"><ShieldCheck size={13} className="text-[#39836A]" /> Only verified, successful payments are recorded.</p>
           </div>
           <div className="surface mt-5 overflow-x-auto rounded-3xl">
             <table className="w-full min-w-130 border-separate border-spacing-0 text-left text-sm">
@@ -88,14 +88,14 @@ function FundingInner() {
                 <th className="px-4 py-3.5 font-bold">Contributor Name</th><th className="px-4 py-3.5 font-bold">Amount</th><th className="px-4 py-3.5 font-bold">Funding Date</th>
               </tr></thead>
               <tbody>
-                {loading ? <tr><td colSpan={3} className="px-4 py-10 text-center text-slate-500">Loading contributions…</td></tr>
+                {loading ? <tr><td colSpan={3} className="px-4 py-10 text-center text-[#46536A]">Loading contributions…</td></tr>
                 : rows.length ? rows.map((r) => (
                   <tr key={r._id} className="border-t border-[#DCE3EA] hover:bg-[#F7F8FA]">
                     <td className="px-4 py-3.5 font-bold text-[#172B45]">{r.contributorName}</td>
                     <td className="px-4 py-3.5 font-semibold">${Number(r.amount).toLocaleString()}</td>
                     <td className="px-4 py-3.5">{formatDate(r.fundedAt || r.createdAt)}</td>
                   </tr>
-                )) : <tr><td colSpan={3} className="px-4 py-10 text-center text-slate-500">No contributions yet. Be the first to give.</td></tr>}
+                )) : <tr><td colSpan={3} className="px-4 py-10 text-center text-[#46536A]">No contributions yet. Be the first to give.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -110,7 +110,7 @@ function FundingInner() {
 
         <form onSubmit={handleGiveFund} className="surface h-fit rounded-3xl p-6">
           <h2 className="text-xl font-extrabold text-[#172B45]">Give Fund</h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">Support RoktoSetu&apos;s mission with a secure one-time contribution via Stripe.</p>
+          <p className="mt-2 text-sm leading-relaxed text-[#354052]">Support RoktoSetu&apos;s mission with a secure one-time contribution via Stripe.</p>
           <label className="mb-1.5 mt-5 block text-sm font-bold text-[#172B45]" htmlFor="amount">Amount (USD)</label>
           <input id="amount" type="number" min="1" max="10000" step="1" required value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} />
           <div className="mt-3 flex gap-2">
@@ -121,7 +121,7 @@ function FundingInner() {
           <button disabled={paying || verifying} className="mt-6 w-full rounded-full bg-[#8D263D] py-3.5 font-bold text-white hover:bg-[#172B45] disabled:opacity-60">
             {verifying ? "Verifying payment…" : paying ? "Starting payment…" : "Give Fund"}
           </button>
-          <p className="mt-3 text-center text-xs text-slate-500">Test mode when Stripe test keys are configured. No payment is recorded until verified.</p>
+          <p className="mt-3 text-center text-xs text-[#46536A]">Test mode when Stripe test keys are configured. No payment is recorded until verified.</p>
         </form>
       </div>
     </main>
@@ -129,5 +129,5 @@ function FundingInner() {
 }
 
 export default function FundingPage() {
-  return <Suspense fallback={<div className="py-24 text-center text-slate-500">Loading…</div>}><FundingInner /></Suspense>;
+  return <Suspense fallback={<div className="py-24 text-center text-[#46536A]">Loading…</div>}><FundingInner /></Suspense>;
 }

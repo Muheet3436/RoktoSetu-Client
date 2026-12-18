@@ -13,7 +13,7 @@ import { toast } from "sonner";
 function Row({ label, value }) {
   return (
     <div className="grid gap-1 border-b border-[#DCE3EA] py-3.5 sm:grid-cols-[180px_1fr]">
-      <span className="text-sm font-bold text-slate-500">{label}</span>
+      <span className="text-sm font-bold text-[#46536A]">{label}</span>
       <span className="font-semibold text-[#172B45]">{value || "—"}</span>
     </div>
   );
@@ -43,7 +43,7 @@ export default function ProfilePage() {
     finally { setSaving(false); }
   }
 
-  if (loading || !user) return <div className="flex items-center justify-center py-24 text-slate-500"><Loader2 className="mr-2 animate-spin" size={20} /> Loading profile…</div>;
+  if (loading || !user) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading profile…</div>;
 
   return (
     <DashboardShell title="My Profile" user={user}>
@@ -56,7 +56,7 @@ export default function ProfilePage() {
           )}
           <div className="min-w-0">
             <h2 className="truncate text-2xl font-extrabold text-[#172B45]">{user.name}</h2>
-            <p className="truncate text-slate-500">{user.email}</p>
+            <p className="truncate text-[#46536A]">{user.email}</p>
             <span className="mt-2 inline-flex rounded-full bg-[#172B45] px-3 py-1 text-xs font-bold capitalize text-white">{user.role}</span>
             <span className={`ml-2 inline-flex rounded-full px-3 py-1 text-xs font-bold ${user.status === "blocked" ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-800"}`}>{user.status}</span>
           </div>
@@ -83,8 +83,8 @@ export default function ProfilePage() {
             </div>
             <div>
               <label className={labelCls} htmlFor="email">Email</label>
-              <input id="email" value={user.email} readOnly disabled className={`${inputCls} bg-slate-100 text-slate-500`} />
-              <p className="mt-1 text-xs text-slate-500">Email cannot be changed.</p>
+              <input id="email" value={user.email} readOnly disabled className={`${inputCls} bg-slate-100 text-[#46536A]`} />
+              <p className="mt-1 text-xs text-[#46536A]">Email cannot be changed.</p>
             </div>
             <div>
               <label className={labelCls} htmlFor="bloodGroup">Blood Group</label>

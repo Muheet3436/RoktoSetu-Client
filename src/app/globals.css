@@ -23,7 +23,7 @@ html { scroll-behavior: smooth; }
 
 body {
   background: var(--background);
-  color: var(--foreground);
+  color: #354052;
   font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -56,3 +56,9 @@ body {
 }
 
 input, select, textarea { color-scheme: light; }
+
+/* Readable placeholders (WCAG AA against white inputs) */
+input::placeholder, textarea::placeholder { color: #66738A; opacity: 1; }
+
+/* Strong, consistent headings */
+h1, h2, h3 { color: #172B45; }

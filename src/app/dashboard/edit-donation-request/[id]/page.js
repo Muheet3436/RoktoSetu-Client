@@ -45,7 +45,7 @@ function EditDonationRequestInner({ params }) {
     finally { setSaving(false); }
   }
 
-  if (loading || !user || !ready) return <div className="flex items-center justify-center py-24 text-slate-500"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
+  if (loading || !user || !ready) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading…</div>;
 
   return (
     <DashboardShell title="Edit Donation Request" user={user}>
@@ -54,4 +54,4 @@ function EditDonationRequestInner({ params }) {
   );
 }
 
-export default function Page(props) { return <Suspense fallback={<div className="py-24 text-center text-slate-500">Loading...</div>}><EditDonationRequestInner {...props} /></Suspense>; }
+export default function Page(props) { return <Suspense fallback={<div className="py-24 text-center text-[#46536A]">Loading...</div>}><EditDonationRequestInner {...props} /></Suspense>; }

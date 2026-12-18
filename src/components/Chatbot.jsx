@@ -43,7 +43,7 @@ export default function Chatbot() {
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#8D263D]"><Bot size={18} /></span>
             <div>
               <p className="text-sm font-extrabold">RoktoSetu Assistant</p>
-              <p className="text-xs text-slate-300">Blood donation guidance</p>
+              <p className="text-xs text-[#DCE4EF]">Blood donation guidance</p>
             </div>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto bg-[#F7F8FA] px-4 py-4">
@@ -52,7 +52,7 @@ export default function Chatbot() {
                 <p className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "rounded-br-md bg-[#8D263D] text-white" : "rounded-bl-md border border-[#DCE3EA] bg-white text-[#202938]"}`}>{m.content}</p>
               </div>
             ))}
-            {loading && <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="animate-spin" size={16} /> Thinking…</div>}
+            {loading && <div className="flex items-center gap-2 text-sm text-[#46536A]"><Loader2 className="animate-spin" size={16} /> Thinking…</div>}
             <div ref={bottomRef} />
           </div>
           <div className="border-t border-[#DCE3EA] px-3 pt-3">
@@ -63,7 +63,7 @@ export default function Chatbot() {
               <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about blood donation…" className="min-w-0 flex-1 rounded-full border border-[#DCE3EA] px-4 py-2.5 text-sm outline-none focus:border-[#8D263D]" aria-label="Chat message" />
               <button type="submit" disabled={loading || !input.trim()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#8D263D] text-white disabled:opacity-40" aria-label="Send message"><Send size={17} /></button>
             </form>
-            <p className="px-1 pb-3 text-[0.68rem] leading-snug text-slate-500">Provides general information only. Always consult qualified healthcare professionals for personal medical advice.</p>
+            <p className="px-1 pb-3 text-[0.68rem] leading-snug text-[#46536A]">Provides general information only. Always consult qualified healthcare professionals for personal medical advice.</p>
           </div>
         </div>
       )}
