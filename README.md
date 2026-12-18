@@ -1,86 +1,60 @@
-# MentorLagbe — Client
+# RoktoSetu — Client (Frontend)
 
-EdTech tuition & mentorship marketplace (Assignment 9, Category 001). Students browse
-approved tuition batches, apply, save favourites and review tutors. Tutors post batches
-and manage applicants. Admins approve listings, manage users and view Stripe revenue.
+**Connecting Lives. Inspiring Hope.**
 
-## Tech stack
+Blood Donation Management Platform connecting donors, patients, hospitals and volunteers across Bangladesh.
 
-- Next.js 16 (App Router, Turbopack, Cache Components) + React 19, JavaScript/JSX
-- Tailwind CSS 4, lucide-react icons, Sonner toasts
-- BetterAuth (email/password + Google) with MongoDB adapter and JWT plugin
-- Express API (`../server`) for all business data — no Next.js business API routes
-  (the only Next route handler is BetterAuth at `/api/auth/[...all]`)
+## Live URLs
+- Frontend (Vercel): _set after deployment_
+- Backend API: _set after deployment_
+- GitHub (client): _set Assignment 10 client repo URL after creation_
+- GitHub (server): _set Assignment 10 server repo URL after creation_
 
-## Setup
+## Features
+- Public homepage with live statistics (donors, requests, funding) and featured pending requests from MongoDB
+- BetterAuth email/password registration (defaults to **Donor** — admin/volunteer cannot be self-selected), login/logout, session persistence, JWT for API calls
+- Donor dashboard: welcome + 3 recent requests, My Donation Requests (pagination + status filter, edit/delete with confirmation, Done/Cancel when in-progress), Create Donation Request (status forced `pending`), Profile edit (email read-only)
+- Admin dashboard: total donors / total funding / total requests + status chart, All Users (block/unblock, promote to volunteer/admin), All Donation Requests management
+- Volunteer dashboard: statistics + view/filter/update status of all requests (backend-enforced: no user management, deletes, or content edits)
+- Public Donation Requests (pending only, login required) + private detail page with atomic Donate acceptance modal (donor name/email read-only)
+- Donor Search by blood group/district/upazila (active donors only; dependent selectors from [nuhil/bangladesh-geocode](https://github.com/nuhil/bangladesh-geocode), bundled in `src/lib/geo-data.json`)
+- Funding page: successful contributions table + total, Stripe checkout with server-side verification
+- AI chatbot widget (backend AI integration; general information disclaimer shown)
+- Fully responsive (mobile/tablet/laptop/desktop), no people photography — vector/CSS graphics only
 
+## Tech stack & packages
+- Next.js 16 (App Router), React 19, Tailwind CSS 4
+- Better Auth (`better-auth`, `@better-auth/mongo-adapter`) + JWT plugin
+- MongoDB driver, Lucide icons, Sonner toasts, Manrope typography
+
+## Installation
 ```bash
 npm install
 cp .env.example .env.local   # fill values (see below)
 npm run dev                  # http://localhost:3000
 ```
 
-Production: `npm run build && npm start` (Vercel recommended).
-
-## Environment variables (client)
-
+## Environment variables (`.env.local`)
 | Variable | Purpose |
 |---|---|
-| `BETTER_AUTH_SECRET` | BetterAuth secret (same value as server) |
-| `BETTER_AUTH_URL` | Public URL of this app, e.g. `http://localhost:3000` |
-| `BETTER_AUTH_MONGODB_URI` / `MONGODB_URI` | MongoDB Atlas connection string |
-| `DB_NAME` | Must be `mentorlagbe` (app fails fast otherwise) |
-| `NEXT_PUBLIC_API_URL` | Express server base URL |
-| `NEXT_PUBLIC_BETTER_AUTH_URL` | BetterAuth base URL for the browser client |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key (checkout itself is server-created) |
-| `GOOGLE_CLIENT_ID/SECRET` | Optional Google social login |
+| `BETTER_AUTH_SECRET` | Session/JWT secret — **must match the server** |
+| `BETTER_AUTH_URL` | Public client URL (issuer) |
+| `BETTER_AUTH_MONGODB_URI` / `MONGODB_URI` | MongoDB Atlas connection |
+| `DB_NAME` | `roktoSetu` |
+| `NEXT_PUBLIC_API_URL` | Express API base URL |
+| `NEXT_PUBLIC_BETTER_AUTH_URL` | Public client URL for auth client |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key |
 
-Never put Stripe secret keys or the ImgBB key in client env.
+## Creating an admin
+Register normally, then promote manually in MongoDB:
+```js
+db.users.updateOne({email:"you@example.com"}, {$set:{role:"admin", status:"active"}})
+db.user.updateOne({email:"you@example.com"}, {$set:{role:"admin", status:"active"}})
+```
+Or run the server helper: `npm run make-admin -- you@example.com` (server repo).
 
 ## Routes
-
-Public: `/`, `/tuitions`, `/tuitions/[id]`, `/pricing`, `/login`, `/register`
-Student: `/dashboard/student`, `.../my-applications`, `.../saved-tuitions`
-Tutor: `/dashboard/tutor`, `.../post-tuition`, `.../my-tuitions`, `.../applicants`
-Admin: `/dashboard/admin`, `.../users`, `.../tuitions`, `.../transactions`
-Shared: `/dashboard/profile`, `/payment/success`, `/payment/cancelled`
-
-## Plans
-
-- Free student: 5 bookmarks · Pro Student $10/mo: unlimited
-- Free tutor: 2 tuition posts · Pro Tutor $15/mo: unlimited
-Limits are enforced on the Express server; Pro activates only after Stripe verification.
-
-## Database note (BetterAuth collections)
-
-BetterAuth's MongoDB adapter needs its internal collections (`user`, `session`,
-`account`, `verification`) in the same database — removing them breaks login.
-Application data lives in exactly four collections — `users`, `tuitions`,
-`applications`, `payments` — in the Express server. The `users` application
-collection is synced from the BetterAuth identity record on every authenticated
-request; role/plan/bookmarks are trusted from `users`, never from the client.
-
-## Admin setup
-
-Public signup only allows Student/Tutor. After registering, promote an account:
-
-```bash
-cd ../server && node src/make-admin.js you@example.com
-```
-
-## Demo seed data
-
-`cd ../server && node src/seed.js --confirm` creates clearly-labelled seed tutors,
-12 approved tuitions and sample applications (development only). Live demo
-instances should seed a tutor account, post batches, and approve them as admin.
+`/`, `/login`, `/register`, `/donation-requests`, `/donation-requests/[id]`, `/search`, `/funding`, `/dashboard`, `/dashboard/profile`, `/dashboard/my-donation-requests`, `/dashboard/create-donation-request`, `/dashboard/edit-donation-request/[id]`, `/dashboard/all-users`, `/dashboard/all-blood-donation-request`
 
 ## Deployment
-
-1. Deploy `server` (Render/Railway/etc.), note its URL.
-2. Deploy `client` (Vercel) with the env vars above; set `NEXT_PUBLIC_API_URL`
-   to the server URL and `BETTER_AUTH_URL` to the Vercel URL.
-3. On the server set `CLIENT_ORIGIN` to the Vercel URL.
-4. Stripe webhook endpoint: `https://<server>/api/payments/webhook`
-   (events: `checkout.session.completed`), or rely on `/payment/success` verification.
-5. Ensure the ImgBB key on the server is a valid key from api.imgbb.com —
-   uploads fail with ImgBB error 103 if the key is invalid/blocked.
+Frontend on **Vercel**: set all env vars above, `BETTER_AUTH_URL`/`NEXT_PUBLIC_BETTER_AUTH_URL` to the Vercel domain, `NEXT_PUBLIC_API_URL` to the deployed backend.
