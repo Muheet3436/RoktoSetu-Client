@@ -18,7 +18,7 @@ export default function AllBloodDonationRequestPage() {
   const [fetching, setFetching] = useState(true);
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!user || user.status === "blocked") return;
     setFetching(true);
     try {
       const q = new URLSearchParams({ page: String(page), limit: "9" });
@@ -41,10 +41,12 @@ export default function AllBloodDonationRequestPage() {
     finally { setBusyId(null); }
   }
   async function handleStatus(req, next) {
+    const label = STATUS_LABEL[next] || next;
+    if (!confirm(`Mark the donation request for ${req.recipientName} as ${label}? This cannot be undone.`)) return;
     setBusyId(req._id);
     try {
       await apiFetch(`/api/donation-requests/${req._id}/status`, { auth: true, method: "PATCH", body: { status: next } });
-      toast.success(`Request marked as ${next}.`); load();
+      toast.success(`Request marked as ${label.toLowerCase()}.`); load();
     } catch (e) { toast.error(e.message || "Status update failed."); }
     finally { setBusyId(null); }
   }
