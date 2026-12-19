@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
-import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, Menu, X, Loader2, LifeBuoy, Mail } from "lucide-react";
+import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, Menu, X, Loader2, LifeBuoy, Mail, Ban } from "lucide-react";
 import { toast } from "sonner";
 
 // Auth + profile guard shared by all dashboard pages. Returns trusted DB profile.
@@ -14,6 +14,16 @@ export function useDashboardUser() {
   const { data: session, isPending } = authClient.useSession();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const refresh = async () => {
+    try {
+      const data = await apiFetch("/api/me", { auth: true });
+      setUser(data.user);
+      return data.user;
+    } catch (e) {
+      toast.error(e.message || "Could not refresh your profile.");
+      return null;
+    }
+  };
   useEffect(() => {
     if (isPending) return;
     if (!session?.user) { router.replace("/login"); return; }
@@ -25,7 +35,7 @@ export function useDashboardUser() {
       finally { setLoading(false); }
     })();
   }, [isPending, session?.user, router]);
-  return { user, loading };
+  return { user, loading, refresh };
 }
 
 export default function DashboardShell({ title, subtitle, children, user }) {
@@ -38,21 +48,21 @@ export default function DashboardShell({ title, subtitle, children, user }) {
         { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
         { href: "/dashboard/all-users", label: "All Users", Icon: Users },
         { href: "/dashboard/all-blood-donation-request", label: "All Donation Requests", Icon: Droplets },
-        { href: "/funding", label: "Funding", Icon: HandCoins },
+        { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ]
     : role === "volunteer"
     ? [
         { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
         { href: "/dashboard/all-blood-donation-request", label: "All Donation Requests", Icon: Droplets },
-        { href: "/funding", label: "Funding", Icon: HandCoins },
+        { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ]
     : [
         { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
         { href: "/dashboard/my-donation-requests", label: "My Donation Requests", Icon: ClipboardList },
         { href: "/dashboard/create-donation-request", label: "Create Donation Request", Icon: PlusCircle },
-        { href: "/funding", label: "Funding", Icon: HandCoins },
+        { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ];
 
@@ -122,7 +132,17 @@ export default function DashboardShell({ title, subtitle, children, user }) {
             <button className="surface shrink-0 rounded-xl p-2.5 lg:hidden" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle dashboard menu">{mobileNav ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
           {mobileNav && <div className="mb-5 max-h-[70vh] overflow-y-auto rounded-3xl border border-[#DCE3EA] bg-white p-4 shadow-sm lg:hidden">{identity}{nav}{supportCard}</div>}
-          {children}
+          {user.status === "blocked" ? (
+            <div className="surface rounded-3xl px-6 py-12 text-center sm:py-16" role="alert">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-700 ring-1 ring-red-200"><Ban size={28} /></span>
+              <h2 className="mt-5 text-xl font-extrabold text-[#172B45]">Your account is blocked</h2>
+              <p className="mx-auto mt-2 max-w-md text-[0.95rem] leading-relaxed text-[#354052]">Blocked accounts cannot create donation requests, update profiles, accept donations, fund, or use the assistant. Please contact an administrator to restore access.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link href="/donation-requests" className="rounded-full bg-[#172B45] px-6 py-3 text-sm font-bold text-white hover:bg-[#8D263D] transition">Browse Pending Requests</Link>
+                <a href="mailto:muheet3436@gmail.com" className="rounded-full border border-[#DCE3EA] bg-white px-6 py-3 text-sm font-bold text-[#172B45] hover:border-[#8D263D] transition">Contact Admin</a>
+              </div>
+            </div>
+          ) : children}
         </div>
       </div>
     </div>

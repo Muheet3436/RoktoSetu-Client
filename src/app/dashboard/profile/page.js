@@ -20,7 +20,7 @@ function Row({ label, value }) {
 }
 
 export default function ProfilePage() {
-  const { user, loading } = useDashboardUser();
+  const { user, loading, refresh } = useDashboardUser();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ name: "", image: "", bloodGroup: "", district: "", upazila: "" });
@@ -38,7 +38,7 @@ export default function ProfilePage() {
       await apiFetch("/api/me", { auth: true, method: "PATCH", body: form });
       toast.success("Profile updated successfully.");
       setEditing(false);
-      window.location.reload();
+      await refresh();
     } catch (err) { toast.error(err.message || "Failed to update profile."); }
     finally { setSaving(false); }
   }
