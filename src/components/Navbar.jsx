@@ -46,23 +46,19 @@ export default function Navbar() {
         onSuccess: () => {
           setDropdown(false);
           toast.success("Logged out successfully.");
-          window.location.href = "/login";
+          router.replace("/login");
+          router.refresh();
         },
       },
     });
   };
 
-  const links = user
-    ? [
-        { name: "Donation Requests", href: "/donation-requests" },
-        { name: "Find Donors", href: "/search" },
-        { name: "Funding", href: "/funding" },
-      ]
-    : [
-        { name: "Home", href: "/" },
-        { name: "Donation Requests", href: "/donation-requests" },
-        { name: "Find Donors", href: "/search" },
-      ];
+  const links = [
+    { name: "Home", href: "/" },
+    { name: "Donation Requests", href: "/donation-requests" },
+    { name: "Find Donors", href: "/search" },
+    { name: "Funding", href: user ? "/dashboard/funding" : "/funding" },
+  ];
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const linkCls = (href) =>
     `relative px-1 py-2 text-[0.95rem] font-semibold transition ${isActive(href) ? "text-[#8D263D]" : "text-[#22344C] hover:text-[#172B45]"} after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-[#8D263D] after:transition-all ${isActive(href) ? "after:w-full" : "after:w-0 hover:after:w-full"}`;
@@ -72,8 +68,7 @@ export default function Navbar() {
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-8" aria-label="Main navigation">
         <Logo />
         <div className="hidden items-center gap-8 lg:flex">
-          {!user && <Link href="/" className={linkCls("/")}>Home</Link>}
-          {links.filter((l) => l.href !== "/").map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)} aria-current={isActive(l.href) ? "page" : undefined}>{l.name}</Link>)}
+          {links.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)} aria-current={isActive(l.href) ? "page" : undefined}>{l.name}</Link>)}
         </div>
         <div className="hidden items-center gap-3 lg:flex">
           {isPending ? (
@@ -115,12 +110,12 @@ export default function Navbar() {
       {mobileMenu && (
         <div className="border-t border-[#DCE3EA] bg-white px-5 py-4 lg:hidden">
           <div className="flex flex-col gap-1">
-            {!user && <Link href="/" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Home</Link>}
+            <Link href="/" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Home</Link>
             <Link href="/donation-requests" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Donation Requests</Link>
             <Link href="/search" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Find Donors</Link>
+            <Link href={user ? "/dashboard/funding" : "/funding"} className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Funding</Link>
             {user ? (
               <>
-                <Link href="/funding" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Funding</Link>
                 <Link href="/dashboard" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Dashboard</Link>
                 <Link href="/dashboard/profile" className="rounded-xl px-3 py-3 font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]">Profile</Link>
                 <button onClick={handleLogout} className="rounded-xl px-3 py-3 text-left font-semibold text-[#8D263D] hover:bg-red-50">Logout</button>
