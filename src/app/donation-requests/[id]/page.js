@@ -15,7 +15,7 @@ function DetailRow({ Icon, label, value }) {
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F7F8FA] text-[#8D263D]"><Icon size={17} /></span>
       <div className="min-w-0">
         <p className="text-xs font-bold uppercase tracking-wide text-[#46536A]">{label}</p>
-        <p className="font-semibold text-[#172B45]">{value || "—"}</p>
+        <p className="font-semibold break-words text-[#172B45]">{value || "—"}</p>
       </div>
     </div>
   );
@@ -26,7 +26,9 @@ function DonationRequestDetailInner({ params }) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [request, setRequest] = useState(null);
+  const [me, setMe] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [modal, setModal] = useState(false);
   const [accepting, setAccepting] = useState(false);
   const [busyStatus, setBusyStatus] = useState(false);
@@ -37,11 +39,17 @@ function DonationRequestDetailInner({ params }) {
 
   const load = useCallback(async () => {
     if (!session?.user) return;
-    setLoading(true);
+    setLoading(true); setError("");
     try {
-      const data = await apiFetch(`/api/donation-requests/${id}`, { auth: true });
-      setRequest(data.request);
-    } catch (e) { toast.error(e.message || "Failed to load donation request."); }
+      // /api/me returns the authoritative database role/status (never trust client claims).
+      const [rRes, mRes] = await Promise.allSettled([
+        apiFetch(`/api/donation-requests/${id}`, { auth: true }),
+        apiFetch("/api/me", { auth: true }),
+      ]);
+      if (mRes.status === "fulfilled") setMe(mRes.value.user);
+      if (rRes.status === "fulfilled") setRequest(rRes.value.request);
+      else setError(rRes.reason?.message || "Failed to load donation request.");
+    } catch (e) { setError(e.message || "Failed to load donation request."); }
     finally { setLoading(false); }
   }, [session?.user, id]);
 
@@ -52,28 +60,40 @@ function DonationRequestDetailInner({ params }) {
     try {
       const data = await apiFetch(`/api/donation-requests/${id}/accept`, { auth: true, method: "POST", body: {} });
       toast.success(data.message || "Donation accepted. Thank you!");
-      setModal(false); load();
-    } catch (e) { toast.error(e.message || "Failed to accept donation."); }
-    finally { setAccepting(false); }
+      setRequest(data.request);
+      setModal(false);
+    } catch (e) {
+      toast.error(e.message || "Failed to accept donation.");
+      await load();
+    } finally { setAccepting(false); }
   }
 
   async function handleStatus(status) {
+    const label = status === "done" ? "Done" : "Canceled";
+    if (!confirm(`Mark this donation request as ${label}? This cannot be undone.`)) return;
     setBusyStatus(true);
     try {
       await apiFetch(`/api/donation-requests/${id}/status`, { auth: true, method: "PATCH", body: { status } });
-      toast.success(`Request marked as ${status}.`); load();
+      toast.success(`Request marked as ${label.toLowerCase()}.`);
+      await load();
     } catch (e) { toast.error(e.message || "Status update failed."); }
     finally { setBusyStatus(false); }
   }
 
-  if (isPending || loading || !session?.user) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading donation request…</div>;
-  if (!request) return <main className="mx-auto max-w-3xl px-5 py-16 text-center text-[#46536A]">Donation request not found.</main>;
+  if (isPending || !session?.user || loading) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading donation request…</div>;
+  if (error || !request || !me) return (
+    <main className="mx-auto max-w-3xl px-5 py-16 text-center">
+      <div className="surface rounded-3xl px-6 py-12">
+        <p className="font-bold text-red-700" role="alert">{error || "Donation request not found."}</p>
+        <Link href="/donation-requests" className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#172B45] px-6 py-3 text-sm font-bold text-white hover:bg-[#8D263D]"><ArrowLeft size={15} /> Back to requests</Link>
+      </div>
+    </main>
+  );
 
-  const me = session.user;
   const isOwner = request.requesterEmail === me.email;
   const isDonorAssigned = request.donorEmail === me.email;
   const canManageStatus = me.role === "admin" || me.role === "volunteer" || isOwner || isDonorAssigned;
-  const canDonate = request.status === "pending" && me.role === "donor" && !isOwner;
+  const canDonate = request.status === "pending" && me.role === "donor" && !isOwner && me.status !== "blocked";
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-10 lg:px-8">
@@ -82,7 +102,7 @@ function DonationRequestDetailInner({ params }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-[#172B45] sm:text-3xl">{request.recipientName}</h1>
-            <p className="mt-1 flex items-center gap-1.5 text-[#46536A]"><MapPin size={15} /> {request.address}, {request.recipientUpazila}, {request.recipientDistrict}</p>
+            <p className="mt-1 flex items-start gap-1.5 text-[#46536A]"><MapPin size={15} className="mt-1 shrink-0" /> <span>{request.address}, {request.recipientUpazila}, {request.recipientDistrict}</span></p>
           </div>
           <div className="flex items-center gap-2">
             <BloodBadge group={request.bloodGroup} />
@@ -102,8 +122,10 @@ function DonationRequestDetailInner({ params }) {
         {canDonate && (
           <button onClick={() => setModal(true)} className="mt-6 w-full rounded-full bg-[#8D263D] py-3.5 font-bold text-white hover:bg-[#172B45] transition sm:w-auto sm:px-10">Donate Blood</button>
         )}
-        {request.status === "pending" && !canDonate && (
-          <p className="mt-6 text-sm text-[#46536A]">{isOwner ? "This is your request — waiting for a donor to accept it." : "Only registered donors can accept this request."}</p>
+        {request.status === "pending" && !canDonate && me.status !== "blocked" && (
+          <p className="mt-6 text-sm text-[#46536A]">
+            {isOwner ? "This is your request — waiting for a donor to accept it." : me.role !== "donor" ? "Only registered donors can accept this request." : "This request is not available for donation."}
+          </p>
         )}
         {canManageStatus && request.status === "inprogress" && (
           <div className="mt-6 flex flex-wrap gap-3">
@@ -117,13 +139,19 @@ function DonationRequestDetailInner({ params }) {
       </div>
 
       {modal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Confirm donation">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="confirm-donation-title">
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-            <h2 className="text-xl font-extrabold text-[#172B45]">Confirm your donation</h2>
+            <h2 id="confirm-donation-title" className="text-xl font-extrabold text-[#172B45]">Confirm your donation</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#354052]">You are about to accept the donation request for <strong>{request.recipientName}</strong> ({request.bloodGroup}) on {request.donationDate} at {request.donationTime}. Your donor information will be saved on this request.</p>
             <div className="mt-5 space-y-2 rounded-2xl bg-[#F7F8FA] p-4 text-sm">
-              <p><span className="font-bold text-[#46536A]">Donor name:</span> <span className="font-semibold text-[#172B45]">{me.name}</span> <span className="text-xs text-[#596579]">(read only)</span></p>
-              <p className="break-all"><span className="font-bold text-[#46536A]">Donor email:</span> <span className="font-semibold text-[#172B45]">{me.email}</span> <span className="text-xs text-[#596579]">(read only)</span></p>
+              <label className="block">
+                <span className="font-bold text-[#46536A]">Donor name (read only)</span>
+                <input readOnly value={me.name || ""} className="mt-1 w-full rounded-xl border border-[#DCE3EA] bg-slate-100 px-3 py-2 font-semibold text-[#172B45]" />
+              </label>
+              <label className="block">
+                <span className="font-bold text-[#46536A]">Donor email (read only)</span>
+                <input readOnly value={me.email || ""} className="mt-1 w-full rounded-xl border border-[#DCE3EA] bg-slate-100 px-3 py-2 font-semibold text-[#172B45]" />
+              </label>
             </div>
             <div className="mt-6 flex gap-3">
               <button onClick={() => setModal(false)} disabled={accepting} className="flex-1 rounded-full border border-[#DCE3EA] py-3 font-bold text-[#172B45] hover:bg-[#F7F8FA] disabled:opacity-50">Cancel</button>
