@@ -7,7 +7,7 @@ const client = new MongoClient(
   process.env.BETTER_AUTH_MONGODB_URI || process.env.MONGODB_URI
 );
 
-// RoktoSetu uses its own `roktoSetu` database (separate from Assignment 9 code/DB).
+// RoktoSetu uses its own `roktoSetu` database.
 const DB_NAME = process.env.DB_NAME || "roktoSetu";
 const db = client.db(DB_NAME);
 
@@ -68,7 +68,9 @@ export const auth = betterAuth({
 
   user: {
     additionalFields: {
-      role: { type: "string", required: false, defaultValue: "donor", input: true },
+      // `input: false`: clients can never submit or change role/status at signup
+      // or profile update — only trusted server code / DB scripts set them.
+      role: { type: "string", required: false, defaultValue: "donor", input: false },
       status: { type: "string", required: false, defaultValue: "active", input: false },
       bloodGroup: { type: "string", required: false, defaultValue: "", input: true },
       district: { type: "string", required: false, defaultValue: "", input: true },
