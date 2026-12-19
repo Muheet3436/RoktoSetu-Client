@@ -14,7 +14,6 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/profile", destination: "/dashboard/profile", permanent: false },
-      { source: "/tuitions", destination: "/donation-requests", permanent: false },
     ];
   },
 };
