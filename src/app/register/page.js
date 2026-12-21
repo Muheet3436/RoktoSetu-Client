@@ -9,6 +9,7 @@ import { BloodDrop } from "@/components/Navbar";
 import ImageUpload from "@/components/ImageUpload";
 import LocationSelect from "@/components/LocationSelect";
 import { BLOOD_GROUPS, inputCls, labelCls } from "@/lib/constants";
+import { validateLocation } from "@/lib/geo";
 import { toast } from "sonner";
 
 function AuthPanel() {
@@ -58,7 +59,8 @@ function RegisterForm() {
     if (!/[a-z]/.test(password)) return toast.error("Password must contain a lowercase letter.");
     if (password !== confirmPassword) return toast.error("Passwords do not match.");
     if (!bloodGroup) return toast.error("Please select your blood group.");
-    if (!district || !upazila) return toast.error("Please select your district and upazila.");
+    const locationError = validateLocation(district, upazila);
+    if (locationError) return toast.error(locationError);
     setLoading(true);
     try {
       const { error } = await authClient.signUp.email({
@@ -68,9 +70,15 @@ function RegisterForm() {
       });
       if (error) return toast.error(error.message || "Registration failed.");
       const registeredEmail = email.trim();
-      setName(""); setEmail(""); setPassword(""); setConfirmPassword("");
+      // signUp.email establishes an authenticated session immediately, which
+      // would make the navbar look logged-in on the login page. End that
+      // session so registration always ends logged-out: the user must
+      // explicitly log in (email prefilled on /login, password empty).
+      await authClient.signOut().catch(() => {});
+      setName(""); setEmail(""); setPassword(""); setConfirmPassword(""); setShowPassword(false);
       toast.success("Account created as a donor. Please log in.");
       router.push(`/login?registered=true&email=${encodeURIComponent(registeredEmail)}`);
+      router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally { setLoading(false); }
@@ -84,7 +92,7 @@ function RegisterForm() {
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#8D263D]">Create your account</p>
           <h1 className="mt-2 text-4xl font-extrabold text-[#172B45]">Join as a Donor</h1>
           <p className="mt-2 text-[#46536A]">Every account starts as a donor. Admin and volunteer roles are assigned manually.</p>
-          <form onSubmit={handleRegister} className="mt-8 space-y-5">
+          <form onSubmit={handleRegister} method="post" className="mt-8 space-y-5">
             <div>
               <label className={labelCls} htmlFor="name">Full Name</label>
               <input id="name" name="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" className={inputCls} autoComplete="name" />
@@ -111,7 +119,7 @@ function RegisterForm() {
                 {BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
               </select>
             </div>
-            <LocationSelect district={district} upazila={upazila} onDistrict={setDistrict} onUpazila={setUpazila} />
+            <LocationSelect district={district} upazila={upazila} onChange={({ district: d, upazila: u }) => { setDistrict(d); setUpazila(u); }} />
             <ImageUpload value={image} onChange={setImage} label="Avatar (optional)" />
             <button disabled={loading} className="w-full rounded-full bg-[#8D263D] py-3.5 font-bold text-white shadow hover:bg-[#172B45] disabled:opacity-60 transition">{loading ? "Creating account…" : "Register as Donor"}</button>
           </form>

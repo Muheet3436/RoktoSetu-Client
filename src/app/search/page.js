@@ -52,7 +52,7 @@ export default function SearchDonorsPage() {
             {BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
         </div>
-        <LocationSelect district={district} upazila={upazila} onDistrict={setDistrict} onUpazila={setUpazila} required={false} />
+        <LocationSelect district={district} upazila={upazila} onChange={({ district: d, upazila: u }) => { setDistrict(d); setUpazila(u); }} required={false} />
         <button disabled={searching} className="inline-flex items-center gap-2 rounded-full bg-[#8D263D] px-8 py-3.5 font-bold text-white hover:bg-[#172B45] disabled:opacity-60 transition">
           {searching ? <Loader2 size={17} className="animate-spin" /> : <Search size={17} />} {searching ? "Searching…" : "Search Donors"}
         </button>

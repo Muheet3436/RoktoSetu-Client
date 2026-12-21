@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -41,6 +41,33 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // The app never stores passwords (no localStorage/sessionStorage/defaults;
+  // fields always initialize empty). Values reappearing after Back/logout
+  // come from the browser's bfcache form restore + password-manager autofill,
+  // not app state. When the page is restored from bfcache, clear the
+  // password (and reset email to the URL-provided prefill, if any) so stale
+  // credentials are never presented as current.
+  useEffect(() => {
+    // Clear on every show (initial load, bfcache restore, Back/Forward):
+    // password always ends empty; email resets to the URL-provided prefill
+    // (register redirect) or empty (e.g. arriving via logout). The delayed
+    // sweep runs after the browser's own form-history restore, which can
+    // otherwise refill the DOM after hydration. Password-manager autofill
+    // on later user interaction is unaffected.
+    const clearCreds = () => {
+      setPassword("");
+      setShowPassword(false);
+      setEmail(searchParams.get("email") || "");
+    };
+    clearCreds();
+    const t = setTimeout(clearCreds, 50);
+    window.addEventListener("pageshow", clearCreds);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("pageshow", clearCreds);
+    };
+  }, [searchParams]);
+
   async function handleLogin(e) {
     e.preventDefault();
     setLoading(true);
@@ -67,7 +94,7 @@ function LoginForm() {
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#8D263D]">Welcome back</p>
           <h1 className="mt-2 text-4xl font-extrabold text-[#172B45]">Login to RoktoSetu</h1>
           <p className="mt-2 text-[#46536A]">Use your registered email and password.</p>
-          <form onSubmit={handleLogin} className="mt-8 space-y-5">
+          <form onSubmit={handleLogin} method="post" className="mt-8 space-y-5">
             <div>
               <label className="mb-2 block text-sm font-bold text-[#172B45]" htmlFor="email">Email</label>
               <input id="email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} autoComplete="email" />

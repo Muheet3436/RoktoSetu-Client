@@ -2,11 +2,22 @@
 
 import LocationSelect from "@/components/LocationSelect";
 import { BLOOD_GROUPS, inputCls, labelCls } from "@/lib/constants";
+import { validateLocation } from "@/lib/geo";
 
 export const emptyDonation = {
   recipientName: "", recipientDistrict: "", recipientUpazila: "", hospitalName: "",
-  address: "", bloodGroup: "", donationDate: "", donationTime: "", requestMessage: "",
+  address: "", bloodGroup: "", donationDate: "", donationTime: "", requestMessage: "", contactPhone: "", contactConsent: false,
 };
+
+// Bangladesh mobile check (mirrors server normalization; server is authoritative).
+export function validateBdPhone(raw) {
+  const v = String(raw || "").trim();
+  if (!v) return null;
+  const compact = v.replace(/[\s()-]/g, "");
+  return /^(?:\+?880|00880|0)?1[3-9]\d{8}$/.test(compact)
+    ? null
+    : "Please enter a valid Bangladesh mobile number (e.g. 01712345678).";
+}
 
 export function validateDonation(v) {
   for (const [k, label] of Object.entries({
@@ -17,6 +28,12 @@ export function validateDonation(v) {
     if (!String(v[k] || "").trim()) return `${label} is required.`;
   }
   if (!BLOOD_GROUPS.includes(v.bloodGroup)) return "Please select a valid blood group.";
+  if (!String(v.contactPhone || "").trim()) return "Contact person's phone number is required.";
+  const phoneError = validateBdPhone(v.contactPhone);
+  if (phoneError) return phoneError;
+  if (!v.contactConsent) return "Please confirm you are authorized to share this contact number with the assigned donor.";
+  const locationError = validateLocation(v.recipientDistrict, v.recipientUpazila);
+  if (locationError) return locationError;
   return null;
 }
 
@@ -38,9 +55,25 @@ export default function DonationForm({ value, onChange, onSubmit, requesterName,
         <label className={labelCls} htmlFor="recipientName">Recipient Name</label>
         <input id="recipientName" required value={value.recipientName} onChange={(e) => set("recipientName", e.target.value)} placeholder="Patient / recipient name" className={inputCls} />
       </div>
+      <div>
+        <label className={labelCls} htmlFor="contactPhone">Contact Person&apos;s Phone Number</label>
+        <input id="contactPhone" type="tel" inputMode="tel" autoComplete="tel" required value={value.contactPhone || ""} onChange={(e) => set("contactPhone", e.target.value)} placeholder="01XXXXXXXXX" className={inputCls} />
+        <p className="mt-1.5 text-xs leading-relaxed text-[#46536A]">This contact number will only be visible to the donor who accepts your request.</p>
+        <label htmlFor="contactConsent" className="mt-2.5 flex cursor-pointer items-start gap-2.5 text-sm leading-snug text-[#354052]">
+          <input
+            id="contactConsent"
+            type="checkbox"
+            required
+            checked={Boolean(value.contactConsent)}
+            onChange={(e) => set("contactConsent", e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#8D263D]"
+          />
+          <span>I confirm I am authorized to share this contact number with the assigned donor.</span>
+        </label>
+      </div>
       <LocationSelect
         district={value.recipientDistrict} upazila={value.recipientUpazila}
-        onDistrict={(v) => set("recipientDistrict", v)} onUpazila={(v) => set("recipientUpazila", v)}
+        onChange={({ district, upazila }) => onChange({ ...value, recipientDistrict: district, recipientUpazila: upazila })}
         districtLabel="Recipient District" upazilaLabel="Recipient Upazila"
       />
       <div className="grid gap-4 sm:grid-cols-2">

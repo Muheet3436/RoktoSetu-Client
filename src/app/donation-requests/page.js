@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api";
 import { BloodBadge } from "@/components/RequestTable";
 import { BLOOD_GROUPS, inputCls } from "@/lib/constants";
 import { ArrowRight, Calendar, MapPin, Loader2, Search, AlertCircle, Droplets } from "lucide-react";
+import Pagination, { DEFAULT_PAGE_SIZE } from "@/components/Pagination";
 
 function RequestsList() {
   const [requests, setRequests] = useState([]);
@@ -13,19 +14,20 @@ function RequestsList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const q = new URLSearchParams({ page: String(page), limit: "9" });
+      const q = new URLSearchParams({ page: String(page), limit: String(pageSize) });
       if (bloodGroup) q.set("bloodGroup", bloodGroup);
       const data = await apiFetch(`/api/public/requests?${q}`);
       setRequests(data.requests || []); setPages(data.pages || 1); setTotal(data.total ?? (data.requests || []).length);
     } catch (e) { setError(e.message || "Failed to load donation requests."); }
     finally { setLoading(false); }
-  }, [page, bloodGroup]);
+  }, [page, pageSize, bloodGroup]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -72,13 +74,12 @@ function RequestsList() {
           <p className="mt-1 text-sm text-[#46536A]">There are no pending requests matching this blood group. Please check again later.</p>
         </div>
       )}
-      {pages > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-3">
-          <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="surface rounded-xl px-4 py-2.5 text-sm font-bold disabled:opacity-40">Previous</button>
-          <span className="text-sm font-bold text-[#172B45]">Page {page} of {pages}</span>
-          <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="surface rounded-xl px-4 py-2.5 text-sm font-bold disabled:opacity-40">Next</button>
-        </div>
-      )}
+      <Pagination
+        page={page} totalPages={pages} totalItems={total} pageSize={pageSize}
+        onPageChange={setPage}
+        onPageSizeChange={(s) => { setPageSize(s); setPage(1); }}
+        noun="requests" disabled={loading}
+      />
     </main>
   );
 }

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 import { BloodBadge, StatusBadge } from "@/components/RequestTable";
-import { Loader2, MapPin, Calendar, Hospital, User, Mail, Heart, ArrowLeft, Check, X } from "lucide-react";
+import { Loader2, MapPin, Calendar, Hospital, User, Mail, Heart, ArrowLeft, Check, X, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 
 function DetailRow({ Icon, label, value }) {
@@ -80,6 +80,17 @@ function DonationRequestDetailInner({ params }) {
     finally { setBusyStatus(false); }
   }
 
+  async function handleReopen() {
+    if (!confirm("The previous donor cancelled this donation. Does the recipient still need blood? Reopening will make this request available to other donors.")) return;
+    setBusyStatus(true);
+    try {
+      const data = await apiFetch(`/api/donation-requests/${id}/reopen`, { auth: true, method: "POST", body: {} });
+      toast.success(data.message || "Donation request reopened successfully.");
+      await load();
+    } catch (e) { toast.error(e.message || "Failed to reopen donation request."); }
+    finally { setBusyStatus(false); }
+  }
+
   if (isPending || !session?.user || loading) return <div className="flex items-center justify-center py-24 text-[#46536A]"><Loader2 className="mr-2 animate-spin" size={20} /> Loading donation request…</div>;
   if (error || !request || !me) return (
     <main className="mx-auto max-w-3xl px-5 py-16 text-center">
@@ -114,9 +125,13 @@ function DonationRequestDetailInner({ params }) {
           <DetailRow Icon={Calendar} label="Donation date & time" value={`${request.donationDate} at ${request.donationTime}`} />
           <DetailRow Icon={User} label="Requester" value={`${request.requesterName} (${request.requesterEmail})`} />
           <DetailRow Icon={Heart} label="Request message" value={request.requestMessage} />
-          {(request.status === "inprogress" || request.status === "done") && request.donorName && (
-            <DetailRow Icon={Mail} label="Donor" value={`${request.donorName} (${request.donorEmail})`} />
+          {(request.status === "inprogress" || request.status === "done") && (request.donorName || request.donorEmail) && (
+            <DetailRow Icon={Mail} label="Donor" value={[request.donorName, request.donorEmail].filter(Boolean).join(" · ")} />
           )}
+          {request.status === "canceled" && (request.cancellationHistory?.length > 0) && (() => {
+            const last = request.cancellationHistory[request.cancellationHistory.length - 1];
+            return (last?.donorName || last?.donorEmail) ? <DetailRow Icon={Mail} label="Previous Donor (Cancelled)" value={[last.donorName, last.donorEmail].filter(Boolean).join(" · ")} /> : null;
+          })()}
         </div>
 
         {canDonate && (
@@ -131,6 +146,12 @@ function DonationRequestDetailInner({ params }) {
           <div className="mt-6 flex flex-wrap gap-3">
             <button onClick={() => handleStatus("done")} disabled={busyStatus} className="inline-flex items-center gap-2 rounded-full bg-[#39836A] px-6 py-3 font-bold text-white disabled:opacity-60"><Check size={16} /> Mark as Done</button>
             <button onClick={() => handleStatus("canceled")} disabled={busyStatus} className="inline-flex items-center gap-2 rounded-full bg-[#8D263D] px-6 py-3 font-bold text-white disabled:opacity-60"><X size={16} /> Cancel Request</button>
+          </div>
+        )}
+        {request.status === "canceled" && (isOwner || me.role === "admin") && (
+          <div className="mt-6">
+            <button onClick={handleReopen} disabled={busyStatus} className="inline-flex items-center gap-2 rounded-full bg-[#172B45] px-6 py-3 font-bold text-white hover:bg-[#39836A] disabled:opacity-60"><RotateCcw size={16} /> Reopen Request</button>
+            <p className="mt-2 text-sm text-[#46536A]">This request was canceled by the previous donor. Reopen it to make it available to other donors again.</p>
           </div>
         )}
         {(isOwner || me.role === "admin") && (

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
-import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, Menu, X, Loader2, LifeBuoy, Mail, Ban } from "lucide-react";
+import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, Menu, X, Loader2, MessageCircle, Ban, HeartPulse } from "lucide-react";
 import { toast } from "sonner";
 
 // Auth + profile guard shared by all dashboard pages. Returns trusted DB profile.
@@ -45,7 +45,7 @@ export default function DashboardShell({ title, subtitle, children, user }) {
 
   const links = role === "admin"
     ? [
-        { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+        { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
         { href: "/dashboard/all-users", label: "All Users", Icon: Users },
         { href: "/dashboard/all-blood-donation-request", label: "All Donation Requests", Icon: Droplets },
         { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
@@ -53,14 +53,15 @@ export default function DashboardShell({ title, subtitle, children, user }) {
       ]
     : role === "volunteer"
     ? [
-        { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+        { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
         { href: "/dashboard/all-blood-donation-request", label: "All Donation Requests", Icon: Droplets },
         { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ]
     : [
-        { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+        { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
         { href: "/dashboard/my-donation-requests", label: "My Donation Requests", Icon: ClipboardList },
+        { href: "/dashboard/my-accepted-donations", label: "My Accepted Donations", Icon: HeartPulse },
         { href: "/dashboard/create-donation-request", label: "Create Donation Request", Icon: PlusCircle },
         { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
@@ -104,12 +105,18 @@ export default function DashboardShell({ title, subtitle, children, user }) {
     </div>
   );
 
+  // Opens the existing RoktoSetu AI chatbot (mounted once in the root layout).
+  // The Chatbot component listens for this event and focuses its panel/input;
+  // dispatching it while already open simply brings the chat into focus.
+  const openAiChat = () => {
+    window.dispatchEvent(new CustomEvent("rokto:open-chat"));
+  };
+
   const supportCard = (
     <div className="mt-5 rounded-2xl bg-[#F1E8EB] p-4">
-      <p className="flex items-center gap-2 text-sm font-extrabold text-[#172B45]"><LifeBuoy size={17} className="text-[#8D263D]" aria-hidden="true" /> Need support?</p>
-      <p className="mt-1.5 text-[0.83rem] leading-relaxed text-[#354052]">Questions about a request, donation or your account? Our team is happy to help.</p>
-      <Link href="/about#contact" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#8D263D] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#172B45]">Contact Support</Link>
-      <a href="mailto:muheet3436@gmail.com" className="mt-2.5 flex items-center justify-center gap-1.5 break-all text-center text-xs font-bold text-[#8D263D] hover:underline"><Mail size={13} aria-hidden="true" /> muheet3436@gmail.com</a>
+      <p className="flex items-center gap-2 text-sm font-extrabold text-[#172B45]"><MessageCircle size={17} className="text-[#8D263D]" aria-hidden="true" /> Need Help?</p>
+      <p className="mt-1.5 text-[0.83rem] leading-relaxed text-[#354052]">Have questions about blood donation, requests, or your account? Our AI assistant is here to help.</p>
+      <button type="button" onClick={openAiChat} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#8D263D] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#172B45]"><MessageCircle size={16} aria-hidden="true" /> Chat with RoktoSetu AI</button>
     </div>
   );
 
@@ -129,9 +136,26 @@ export default function DashboardShell({ title, subtitle, children, user }) {
               <h1 className="text-[1.7rem] font-extrabold leading-tight tracking-tight text-[#172B45] sm:text-3xl">{title}</h1>
               {subtitle && <p className="mt-1 max-w-xl text-[0.95rem] font-medium text-[#46536A]">{subtitle}</p>}
             </div>
-            <button className="surface shrink-0 rounded-xl p-2.5 lg:hidden" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle dashboard menu">{mobileNav ? <X size={20} /> : <Menu size={20} />}</button>
+            <button type="button" className="surface flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl p-2.5 lg:hidden" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle dashboard menu" aria-expanded={mobileNav}>{mobileNav ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
-          {mobileNav && <div className="mb-5 max-h-[70vh] overflow-y-auto rounded-3xl border border-[#DCE3EA] bg-white p-4 shadow-sm lg:hidden">{identity}{nav}{supportCard}</div>}
+          {mobileNav && (
+            <>
+              <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setMobileNav(false)} aria-hidden="true" />
+              <div
+                className="fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-80 flex-col overflow-y-auto bg-white p-4 shadow-2xl lg:hidden"
+                role="dialog" aria-modal="true" aria-label="Dashboard navigation"
+                onKeyDown={(e) => { if (e.key === "Escape") setMobileNav(false); }}
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <p className="text-sm font-extrabold text-[#172B45]">Menu</p>
+                  <button type="button" onClick={() => setMobileNav(false)} aria-label="Close dashboard menu" className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[#DCE3EA] p-2.5 text-[#172B45] hover:bg-[#F1E8EB]"><X size={18} /></button>
+                </div>
+                {identity}
+                {nav}
+                {supportCard}
+              </div>
+            </>
+          )}
           {user.status === "blocked" ? (
             <div className="surface rounded-3xl px-6 py-12 text-center sm:py-16" role="alert">
               <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-700 ring-1 ring-red-200"><Ban size={28} /></span>

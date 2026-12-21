@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import DashboardShell, { useDashboardUser } from "@/components/DashboardShell";
 import RequestTable from "@/components/RequestTable";
+import Pagination, { DEFAULT_PAGE_SIZE } from "@/components/Pagination";
 import { apiFetch } from "@/lib/api";
 import { DONATION_STATUSES, STATUS_LABEL } from "@/lib/constants";
-import { Loader2, PlusCircle, ChevronLeft, ChevronRight, ClipboardList, Droplets } from "lucide-react";
+import { Loader2, PlusCircle, ClipboardList, Droplets } from "lucide-react";
 import { toast } from "sonner";
 
 export default function MyDonationRequestsPage() {
@@ -15,6 +16,7 @@ export default function MyDonationRequestsPage() {
   const [total, setTotal] = useState(null);
   const [counts, setCounts] = useState({ all: null, pending: 0, inprogress: 0, done: 0, canceled: 0 });
   const [status, setStatus] = useState("");
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [busyId, setBusyId] = useState(null);
@@ -24,7 +26,7 @@ export default function MyDonationRequestsPage() {
     if (!user || user.status === "blocked") return;
     setFetching(true);
     try {
-      const q = new URLSearchParams({ page: String(page), limit: "9" });
+      const q = new URLSearchParams({ page: String(page), limit: String(pageSize) });
       if (status) q.set("status", status);
       const [data, stats] = await Promise.all([
         apiFetch(`/api/donation-requests/mine?${q}`, { auth: true }),
@@ -34,17 +36,32 @@ export default function MyDonationRequestsPage() {
       if (stats?.stats) setCounts({ all: stats.stats.myRequests, ...(stats.stats.myByStatus || {}) });
     } catch (e) { toast.error(e.message || "Failed to load requests."); }
     finally { setFetching(false); }
-  }, [user, page, status]);
+  }, [user, page, pageSize, status]);
 
   useEffect(() => { load(); }, [load]);
+
+  // After a mutation, never strand the user on an emptied page.
+  function reloadAfterMutation() {
+    if (requests.length <= 1 && page > 1) setPage(page - 1);
+    else load();
+  }
 
   async function handleDelete(req) {
     if (!confirm(`Delete the donation request for ${req.recipientName}? This cannot be undone.`)) return;
     setBusyId(req._id);
     try {
       await apiFetch(`/api/donation-requests/${req._id}`, { auth: true, method: "DELETE" });
-      toast.success("Donation request deleted."); load();
+      toast.success("Donation request deleted."); reloadAfterMutation();
     } catch (e) { toast.error(e.message || "Delete failed."); }
+    finally { setBusyId(null); }
+  }
+  async function handleReopen(req) {
+    if (!confirm("The previous donor cancelled this donation. Does the recipient still need blood? Reopening will make this request available to other donors.")) return;
+    setBusyId(req._id);
+    try {
+      await apiFetch(`/api/donation-requests/${req._id}/reopen`, { auth: true, method: "POST", body: {} });
+      toast.success("Donation request reopened successfully."); reloadAfterMutation();
+    } catch (e) { toast.error(e.message || "Failed to reopen donation request."); }
     finally { setBusyId(null); }
   }
   async function handleStatus(req, next) {
@@ -53,7 +70,7 @@ export default function MyDonationRequestsPage() {
     setBusyId(req._id);
     try {
       await apiFetch(`/api/donation-requests/${req._id}/status`, { auth: true, method: "PATCH", body: { status: next } });
-      toast.success(`Request marked as ${label.toLowerCase()}.`); load();
+      toast.success(`Request marked as ${label.toLowerCase()}.`); reloadAfterMutation();
     } catch (e) { toast.error(e.message || "Status update failed."); }
     finally { setBusyId(null); }
   }
@@ -119,17 +136,16 @@ export default function MyDonationRequestsPage() {
           <p className="mb-3 text-sm font-bold text-[#354052]">
             {requests.length} request{requests.length === 1 ? "" : "s"} on this page{status ? <> · Status: <span className="text-[#8D263D]">{STATUS_LABEL[status]}</span></> : ""}
           </p>
-          <RequestTable requests={requests} mode="mine" currentEmail={user.email} onDelete={handleDelete} onStatus={handleStatus} busyId={busyId} />
+          <RequestTable requests={requests} mode="mine" currentEmail={user.email} onDelete={handleDelete} onStatus={handleStatus} onReopen={handleReopen} busyId={busyId} />
         </>
       )}
 
-      {pages > 1 && (
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="surface rounded-xl px-4 py-2.5 text-sm font-bold text-[#172B45] disabled:opacity-40" aria-label="Previous page"><span className="inline-flex items-center gap-1"><ChevronLeft size={16} /> Previous</span></button>
-          <span className="text-sm font-bold text-[#172B45]">Page {page} of {pages}</span>
-          <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="surface rounded-xl px-4 py-2.5 text-sm font-bold text-[#172B45] disabled:opacity-40" aria-label="Next page"><span className="inline-flex items-center gap-1">Next <ChevronRight size={16} /></span></button>
-        </div>
-      )}
+      <Pagination
+        page={page} totalPages={pages} totalItems={total ?? 0} pageSize={pageSize}
+        onPageChange={setPage}
+        onPageSizeChange={(s) => { setPageSize(s); setPage(1); }}
+        noun="requests" disabled={fetching}
+      />
     </DashboardShell>
   );
 }

@@ -7,6 +7,7 @@ import ImageUpload from "@/components/ImageUpload";
 import LocationSelect from "@/components/LocationSelect";
 import { apiFetch, formatDate } from "@/lib/api";
 import { BLOOD_GROUPS, inputCls, labelCls } from "@/lib/constants";
+import { validateLocation } from "@/lib/geo";
 import { Pencil, Save, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,6 +34,8 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!form.name.trim()) return toast.error("Name cannot be empty.");
     if (form.bloodGroup && !BLOOD_GROUPS.includes(form.bloodGroup)) return toast.error("Invalid blood group.");
+    const locationError = validateLocation(form.district, form.upazila, { allowEmpty: true });
+    if (locationError) return toast.error(locationError);
     setSaving(true);
     try {
       await apiFetch("/api/me", { auth: true, method: "PATCH", body: form });
@@ -96,7 +99,7 @@ export default function ProfilePage() {
               </select>
               <p className="mt-1 text-xs text-[#46536A]">Shown on your donor card when patients search for donors.</p>
             </div>
-            <LocationSelect district={form.district} upazila={form.upazila} onDistrict={(v) => setForm((f) => ({ ...f, district: v }))} onUpazila={(v) => setForm((f) => ({ ...f, upazila: v }))} />
+            <LocationSelect district={form.district} upazila={form.upazila} required={false} onChange={({ district: d, upazila: u }) => setForm((f) => ({ ...f, district: d, upazila: u }))} />
             <ImageUpload value={form.image} onChange={(v) => setForm((f) => ({ ...f, image: v }))} label="Avatar" />
             <div className="flex flex-wrap gap-3">
               <button disabled={saving} className="inline-flex items-center gap-2 rounded-full bg-[#39836A] px-6 py-3 font-bold text-white hover:bg-[#2f6b56] disabled:opacity-60"><Save size={16} /> {saving ? "Saving…" : "Save Changes"}</button>

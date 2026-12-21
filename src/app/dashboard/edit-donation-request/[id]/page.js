@@ -35,6 +35,7 @@ function EditDonationRequestInner({ params }) {
           recipientName: r.recipientName || "", recipientDistrict: r.recipientDistrict || "", recipientUpazila: r.recipientUpazila || "",
           hospitalName: r.hospitalName || "", address: r.address || "", bloodGroup: r.bloodGroup || "",
           donationDate: r.donationDate || "", donationTime: r.donationTime || "", requestMessage: r.requestMessage || "",
+          contactPhone: r.contactPhone || "", contactConsent: Boolean(r.contactPhone),
         });
         setReady(true);
       } catch (e) { setError(e.message || "Failed to load request."); }

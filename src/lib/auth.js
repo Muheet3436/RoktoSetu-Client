@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { MongoClient } from "mongodb";
 import { jwt } from "better-auth/plugins";
+import { validateLocation } from "./geo";
 
 const client = new MongoClient(
   process.env.BETTER_AUTH_MONGODB_URI || process.env.MONGODB_URI
@@ -18,10 +19,20 @@ console.log(`BetterAuth Database: ${DB_NAME}`);
 
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
+// Trusted origins: this app's origin(s) plus any comma-separated
+// BETTER_AUTH_TRUSTED_ORIGINS (e.g. a Cloudflare tunnel URL used for
+// physical-device testing). Required so BetterAuth accepts requests whose
+// Origin is the public tunnel host instead of only BETTER_AUTH_URL.
+const trustedOrigins = [...new Set([
+  ...(AUTH_BASE_URL ? [AUTH_BASE_URL] : []),
+  ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS || "").split(",").map((o) => o.trim().replace(/\/+$/, "")).filter(Boolean),
+])];
+
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: AUTH_BASE_URL || undefined,
+  trustedOrigins: trustedOrigins.length ? trustedOrigins : undefined,
 
   // Email verification is intentionally NOT required for login in this
   // assignment (accounts start emailVerified=false and can still sign in).
@@ -32,16 +43,23 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async (user) => ({
-          data: {
-            ...user,
-            role: "donor",
-            status: "active",
-            bloodGroup: BLOOD_GROUPS.includes(user.bloodGroup) ? user.bloodGroup : "",
-            district: typeof user.district === "string" ? user.district : "",
-            upazila: typeof user.upazila === "string" ? user.upazila : "",
-          },
-        }),
+        before: async (user) => {
+          const district = typeof user.district === "string" ? user.district.trim() : "";
+          const upazila = typeof user.upazila === "string" ? user.upazila.trim() : "";
+          // Reject invalid district/upazila pairs; both-empty stays allowed
+          // for backward compatibility (location can be set later in Profile).
+          if (validateLocation(district, upazila, { allowEmpty: true })) return false;
+          return {
+            data: {
+              ...user,
+              role: "donor",
+              status: "active",
+              bloodGroup: BLOOD_GROUPS.includes(user.bloodGroup) ? user.bloodGroup : "",
+              district,
+              upazila,
+            },
+          };
+        },
       },
       update: {
         before: async (user) => {

@@ -5,7 +5,8 @@ import Image from "next/image";
 import DashboardShell, { useDashboardUser } from "@/components/DashboardShell";
 import { apiFetch } from "@/lib/api";
 import { inputCls } from "@/lib/constants";
-import { Loader2, MoreVertical, Ban, CheckCircle2, ShieldCheck, UserCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { Loader2, MoreVertical, Ban, CheckCircle2, ShieldCheck, UserCheck } from "lucide-react";
+import Pagination, { DEFAULT_PAGE_SIZE } from "@/components/Pagination";
 import { toast } from "sonner";
 
 export default function AllUsersPage() {
@@ -13,6 +14,7 @@ export default function AllUsersPage() {
   const [users, setUsers] = useState([]);
   const [roleFilter, setRoleFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -24,23 +26,28 @@ export default function AllUsersPage() {
     if (!user || user.role !== "admin" || user.status === "blocked") return;
     setFetching(true);
     try {
-      const q = new URLSearchParams({ page: String(page), limit: "10" });
+      const q = new URLSearchParams({ page: String(page), limit: String(pageSize) });
       if (roleFilter) q.set("role", roleFilter);
       if (statusFilter) q.set("status", statusFilter);
       const data = await apiFetch(`/api/admin/users?${q}`, { auth: true });
       setUsers(data.users || []); setPages(data.pages || 1); setTotal(data.total ?? (data.users || []).length);
     } catch (e) { toast.error(e.message || "Failed to load users."); }
     finally { setFetching(false); }
-  }, [user, page, roleFilter, statusFilter]);
+  }, [user, page, pageSize, roleFilter, statusFilter]);
 
   useEffect(() => { load(); }, [load]);
+
+  function reloadAfterMutation() {
+    if (users.length <= 1 && page > 1) setPage(page - 1);
+    else load();
+  }
 
   async function act(target, path, body, message, confirmed) {
     if (!confirm(confirmed)) return;
     setBusyId(target._id); setOpenMenu(null);
     try {
       await apiFetch(`/api/admin/users/${target._id}/${path}`, { auth: true, method: "POST", body });
-      toast.success(message); load();
+      toast.success(message); reloadAfterMutation();
     } catch (e) { toast.error(e.message || "Action failed."); }
     finally { setBusyId(null); }
   }
@@ -66,7 +73,6 @@ export default function AllUsersPage() {
           <option value="volunteer">Volunteer</option>
           <option value="admin">Admin</option>
         </select>
-        <p className="text-sm font-semibold text-[#46536A]" aria-live="polite">Showing <span className="font-extrabold text-[#172B45]">{total}</span> {total === 1 ? "user" : "users"}</p>
       </div>
       {fetching ? <div className="py-14 text-center text-[#46536A]">Loading users…</div> : users.length ? (
         <div className="surface overflow-x-auto rounded-3xl">
@@ -114,13 +120,12 @@ export default function AllUsersPage() {
           </table>
         </div>
       ) : <div className="surface rounded-3xl px-6 py-12 text-center text-[#46536A]">No users match the current filters.</div>}
-      {pages > 1 && (
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="surface rounded-xl p-2.5 disabled:opacity-40" aria-label="Previous page"><ChevronLeft size={18} /></button>
-          <span className="text-sm font-bold text-[#172B45]">Page {page} of {pages}</span>
-          <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="surface rounded-xl p-2.5 disabled:opacity-40" aria-label="Next page"><ChevronRight size={18} /></button>
-        </div>
-      )}
+      <Pagination
+        page={page} totalPages={pages} totalItems={total} pageSize={pageSize}
+        onPageChange={setPage}
+        onPageSizeChange={(s) => { setPageSize(s); setPage(1); }}
+        noun="users" disabled={fetching}
+      />
     </DashboardShell>
   );
 }

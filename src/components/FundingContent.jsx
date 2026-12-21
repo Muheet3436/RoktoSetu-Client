@@ -88,7 +88,7 @@ export default function FundingContent({ embedded = false }) {
       )}
 
       <div className={`grid gap-5 ${embedded ? "" : "mt-8"} lg:grid-cols-[1fr_360px]`}>
-        <div>
+        <div className="min-w-0">
           <div className="surface rounded-3xl p-6">
             <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#46536A]"><HandCoins size={16} className="text-[#8D263D]" /> Total funding received</p>
             <p className="mt-2 text-4xl font-extrabold text-[#172B45]">${Number(totalFunding).toLocaleString()}</p>
