@@ -2,15 +2,65 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { MongoClient } from "mongodb";
 import { jwt } from "better-auth/plugins";
+import { toNextJsHandler } from "better-auth/next-js";
 import { validateLocation } from "./geo";
 
-const client = new MongoClient(
-  process.env.BETTER_AUTH_MONGODB_URI || process.env.MONGODB_URI
-);
-
-// RoktoSetu uses its own `roktoSetu` database.
+// --- Serverless-resilient Mongo wiring -------------------------------------
+// On Vercel, a module-scope MongoClient can end up with a closed topology
+// ("MongoTopologyClosedError") when the function instance is frozen/thawed
+// or module copies churn. BetterAuth resolves its adapter once at init, so
+// binding it directly to one client means a closed client breaks every
+// subsequent auth operation (sign-in, JWKS) for that warm instance.
+//
+// Fix: keep ONE client + BetterAuth instance process-wide (globalThis
+// cache, immune to duplicate module copies), health-check it before every
+// auth request, and — if it is closed/dead — rebuild client, adapter and
+// auth instance together, so BetterAuth never operates on a dead client.
+// The route handler (getAuthHandler) performs the check per request and
+// retries once after a forced rebuild if a request still hits the error.
+const MONGODB_URI = process.env.BETTER_AUTH_MONGODB_URI || process.env.MONGODB_URI;
 const DB_NAME = process.env.DB_NAME || "roktoSetu";
-const db = client.db(DB_NAME);
+
+function freshMongoState() {
+  const client = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+  const db = client.db(DB_NAME);
+  return { client, db, auth: null, lastOkAt: 0 };
+}
+
+const mongoHolder = (globalThis.__roktoAuthMongo ??= { state: null });
+if (!mongoHolder.state) mongoHolder.state = freshMongoState();
+
+async function ensureMongoState() {
+  let state = mongoHolder.state;
+  let healthy = true;
+  try {
+    const topo = state.client.topology;
+    if (topo && typeof topo.isConnected === "function" && !topo.isConnected()) {
+      healthy = false;
+    } else if (Date.now() - state.lastOkAt > 10000) {
+      await state.db.admin().ping();
+    }
+  } catch {
+    healthy = false;
+  }
+  if (!healthy) {
+    try { await state.client.close(true); } catch { /* already closed */ }
+    state = freshMongoState();
+    state.auth = buildAuth(state);
+    mongoHolder.state = state;
+  }
+  state.lastOkAt = Date.now();
+  return state;
+}
+
+// Force-rebuild the client + auth instance (used by the route handler to
+// retry once after a topology-closed failure).
+async function invalidateMongoState() {
+  try { await mongoHolder.state.client.close(true); } catch { /* already closed */ }
+  mongoHolder.state = freshMongoState();
+  mongoHolder.state.auth = buildAuth(mongoHolder.state);
+  return mongoHolder.state;
+}
 
 // Normalize BETTER_AUTH_URL: BA appends /api/auth itself.
 const AUTH_BASE_URL = (process.env.BETTER_AUTH_URL || "").trim().replace(/\/+$/, "").replace(/\/api\/auth$/, "");
@@ -28,7 +78,8 @@ const trustedOrigins = [...new Set([
   ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS || "").split(",").map((o) => o.trim().replace(/\/+$/, "")).filter(Boolean),
 ])];
 
-export const auth = betterAuth({
+function buildAuth({ client, db }) {
+  return betterAuth({
   database: mongodbAdapter(db, { client }),
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: AUTH_BASE_URL || undefined,
@@ -98,4 +149,20 @@ export const auth = betterAuth({
   },
 
   plugins: [jwt()],
-});
+  });
+}
+
+// Initial instance for backwards-compatible imports; the route handler uses
+// getAuthHandler(), which health-checks/rebuilds before every request.
+if (!mongoHolder.state.auth) mongoHolder.state.auth = buildAuth(mongoHolder.state);
+export const auth = mongoHolder.state.auth;
+
+export async function getAuthHandler() {
+  const state = await ensureMongoState();
+  if (!state.auth) state.auth = buildAuth(state);
+  return toNextJsHandler(state.auth);
+}
+
+export async function invalidateAuthState() {
+  await invalidateMongoState();
+}

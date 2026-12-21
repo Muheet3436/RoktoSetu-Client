@@ -1,8 +1,21 @@
 
-import { auth } from "@/lib/auth";
-import { toNextJsHandler } from "better-auth/next-js";
+import { getAuthHandler, invalidateAuthState } from "@/lib/auth";
 
-const handler = toNextJsHandler(auth);
+// Per-request handler: health-checks (and if needed rebuilds) the Mongo
+// client + auth instance before dispatch, so a warm serverless instance
+// whose topology was closed never serves auth traffic on a dead client.
+async function dispatch(method, req) {
+  const retryReq = method === "POST" ? req.clone() : null;
+  try {
+    const handler = await getAuthHandler();
+    return await handler[method](req);
+  } catch (error) {
+    if (!/Topology is closed/i.test(String(error?.message || "")) || !retryReq) throw error;
+    await invalidateAuthState();
+    const handler = await getAuthHandler();
+    return handler[method](retryReq);
+  }
+}
 
 // Defense in depth: the public BetterAuth update-user endpoint must never
 // change role/plan. Strip those fields before BetterAuth sees the request;
@@ -24,7 +37,9 @@ async function sanitizeUpdateUser(req) {
 }
 
 export async function POST(req) {
-  return handler.POST(await sanitizeUpdateUser(req));
+  return dispatch("POST", await sanitizeUpdateUser(req));
 }
 
-export const GET = handler.GET;
+export async function GET(req) {
+  return dispatch("GET", req);
+}
