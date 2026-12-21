@@ -31,6 +31,14 @@ export function Logo() {
   );
 }
 
+// Public navbar is hidden on dashboard routes (Assignment 10 §4: dashboard
+// layout uses the sidebar instead of a top navbar). Public pages unchanged.
+export function DashboardAwareNavbar() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/dashboard")) return null;
+  return <Navbar />;
+}
+
 export default function Navbar() {
   const { data: session, isPending } = authClient.useSession();
   const [dropdown, setDropdown] = useState(false);

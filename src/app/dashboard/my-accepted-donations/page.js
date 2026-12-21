@@ -120,7 +120,7 @@ export default function MyAcceptedDonationsPage() {
       setCounts(data.counts || { inprogress: 0, done: 0, canceled: 0 });
       setTotal(data.total ?? (data.requests || []).length);
       setPages(data.pages || 1);
-    } catch (e) { toast.error(e.message || "Failed to load accepted donations."); }
+    } catch (e) { if (e?.name !== "AbortError") toast.error(e.message || "Failed to load accepted donations."); }
     finally { setFetching(false); }
   }, [user, tab, page, pageSize]);
 

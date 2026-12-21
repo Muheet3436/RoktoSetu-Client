@@ -83,7 +83,7 @@ export default function DashboardHome() {
         setStats(s.stats); setRecent(r.requests || []);
       }
       setRecentFetched(true);
-    } catch (e) { toast.error(e.message || "Failed to load dashboard."); }
+    } catch (e) { if (e?.name !== "AbortError") toast.error(e.message || "Failed to load dashboard."); }
   }, [user]);
 
   useEffect(() => { load(); }, [load]);

@@ -34,7 +34,7 @@ export default function MyDonationRequestsPage() {
       ]);
       setRequests(data.requests || []); setPages(data.pages || 1); setTotal(data.total);
       if (stats?.stats) setCounts({ all: stats.stats.myRequests, ...(stats.stats.myByStatus || {}) });
-    } catch (e) { toast.error(e.message || "Failed to load requests."); }
+    } catch (e) { if (e?.name !== "AbortError") toast.error(e.message || "Failed to load requests."); }
     finally { setFetching(false); }
   }, [user, page, pageSize, status]);
 

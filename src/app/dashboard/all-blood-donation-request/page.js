@@ -28,7 +28,7 @@ export default function AllBloodDonationRequestPage() {
       if (status) q.set("status", status);
       const data = await apiFetch(`/api/donation-requests?${q}`, { auth: true });
       setRequests(data.requests || []); setPages(data.pages || 1); setTotal(data.total ?? (data.requests || []).length);
-    } catch (e) { toast.error(e.message || "Failed to load requests."); }
+    } catch (e) { if (e?.name !== "AbortError") toast.error(e.message || "Failed to load requests."); }
     finally { setFetching(false); }
   }, [user, page, pageSize, status]);
 

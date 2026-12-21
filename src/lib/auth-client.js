@@ -33,6 +33,17 @@ export async function getJWTToken() {
   const { data, error } = await authClient.token();
 
   if (error) {
+    // Logout race: a page fetch that started before sign-out now hits the
+    // token endpoint with no session and gets BA's bare "Unauthorized".
+    // That is not a user-facing failure — surface it as a silent abort
+    // (callers that guard on AbortError skip their error toast). Genuine
+    // failures while still signed in keep their real message.
+    const { data: session } = await authClient.getSession().catch(() => ({ data: null }));
+    if (!session?.user) {
+      const aborted = new Error("");
+      aborted.name = "AbortError";
+      throw aborted;
+    }
     throw new Error(
       error.message || "Failed to generate JWT token."
     );

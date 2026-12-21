@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
-import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, Menu, X, Loader2, MessageCircle, Ban, HeartPulse } from "lucide-react";
+import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, Menu, X, Loader2, MessageCircle, Ban, HeartPulse, LogOut } from "lucide-react";
 import { toast } from "sonner";
 
 // Auth + profile guard shared by all dashboard pages. Returns trusted DB profile.
@@ -31,7 +31,10 @@ export function useDashboardUser() {
       try {
         const data = await apiFetch("/api/me", { auth: true });
         setUser(data.user);
-      } catch (e) { toast.error(e.message || "Could not load your profile."); router.replace("/login"); }
+      } catch (e) {
+        if (e?.name === "AbortError") return; // signed out mid-flight — not an error
+        toast.error(e.message || "Could not load your profile."); router.replace("/login");
+      }
       finally { setLoading(false); }
     })();
   }, [isPending, session?.user, router]);
@@ -48,6 +51,7 @@ export default function DashboardShell({ title, subtitle, children, user }) {
         { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
         { href: "/dashboard/all-users", label: "All Users", Icon: Users },
         { href: "/dashboard/all-blood-donation-request", label: "All Donation Requests", Icon: Droplets },
+        { href: "/dashboard/create-donation-request", label: "Create Donation Request", Icon: PlusCircle },
         { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ]
@@ -55,6 +59,7 @@ export default function DashboardShell({ title, subtitle, children, user }) {
     ? [
         { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
         { href: "/dashboard/all-blood-donation-request", label: "All Donation Requests", Icon: Droplets },
+        { href: "/dashboard/create-donation-request", label: "Create Donation Request", Icon: PlusCircle },
         { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ]
@@ -93,15 +98,33 @@ export default function DashboardShell({ title, subtitle, children, user }) {
     </nav>
   );
 
+  const router = useRouter();
+  const handleLogout = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success("Logged out successfully.");
+          router.replace("/login");
+          router.refresh();
+        },
+      },
+    });
+  };
+
   const identity = user && (
-    <div className="mb-5 flex items-center gap-3 border-b border-[#DCE3EA] px-2 pb-5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#8D263D] text-base font-extrabold text-white">{(user.name || "U").charAt(0).toUpperCase()}</span>
-      <div className="min-w-0">
-        <p className="truncate text-sm font-extrabold text-[#172B45]">{user.name}</p>
-        <p className="truncate text-xs text-[#596579]">{user.email}</p>
-        <span className="mt-1.5 inline-flex rounded-full bg-[#F1E8EB] px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wide text-[#8D263D]">{role}</span>
-        {user.status === "blocked" && <span className="ml-1.5 inline-flex rounded-full bg-red-600 px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wide text-white">Blocked</span>}
+    <div className="mb-5 border-b border-[#DCE3EA] px-2 pb-5">
+      <div className="flex items-center gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#8D263D] text-base font-extrabold text-white">{(user.name || "U").charAt(0).toUpperCase()}</span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-extrabold text-[#172B45]">{user.name}</p>
+          <p className="truncate text-xs text-[#596579]">{user.email}</p>
+          <span className="mt-1.5 inline-flex rounded-full bg-[#F1E8EB] px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wide text-[#8D263D]">{role}</span>
+          {user.status === "blocked" && <span className="ml-1.5 inline-flex rounded-full bg-red-600 px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wide text-white">Blocked</span>}
+        </div>
       </div>
+      <button type="button" onClick={handleLogout} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#DCE3EA] bg-white px-4 py-2.5 text-sm font-bold text-[#8D263D] transition hover:border-[#8D263D] hover:bg-[#F1E8EB]">
+        <LogOut size={16} aria-hidden="true" /> Logout
+      </button>
     </div>
   );
 

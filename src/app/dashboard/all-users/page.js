@@ -31,7 +31,7 @@ export default function AllUsersPage() {
       if (statusFilter) q.set("status", statusFilter);
       const data = await apiFetch(`/api/admin/users?${q}`, { auth: true });
       setUsers(data.users || []); setPages(data.pages || 1); setTotal(data.total ?? (data.users || []).length);
-    } catch (e) { toast.error(e.message || "Failed to load users."); }
+    } catch (e) { if (e?.name !== "AbortError") toast.error(e.message || "Failed to load users."); }
     finally { setFetching(false); }
   }, [user, page, pageSize, roleFilter, statusFilter]);
 

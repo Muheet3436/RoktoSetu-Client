@@ -18,7 +18,7 @@ export async function apiFetch(path, { auth = false, ...options } = {}) {
     const token = await getJWTToken();
     headers.Authorization = `Bearer ${token}`;
   }
-  const res = await fetch(`${API}${path}`, { ...options, body, headers });
+  const res = await fetch(`${API}${path}`, { cache: "no-store", ...options, body, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const error = new Error(data.message || `Request failed (${res.status}).`);
