@@ -97,8 +97,10 @@ export default function SearchDonorsPage() {
 
       <p className="mt-8 text-center text-sm text-[#46536A]">
         Can&apos;t find a donor?{" "}
-        {signedIn ? (
+        {signedIn && session?.user?.role !== "volunteer" ? (
           <Link href="/dashboard/create-donation-request" className="font-bold text-[#8D263D] hover:underline">Post a donation request</Link>
+        ) : signedIn ? (
+          <Link href="/dashboard/all-blood-donation-request" className="font-bold text-[#8D263D] hover:underline">View donation requests in your dashboard</Link>
         ) : (
           <Link href="/login?redirect=/dashboard/create-donation-request" className="font-bold text-[#8D263D] hover:underline">Login to post a donation request</Link>
         )}

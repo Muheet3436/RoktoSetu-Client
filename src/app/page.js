@@ -63,7 +63,7 @@ export default function HomePage() {
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#DCE4EF]">A trusted bridge between blood donors, patients, hospitals and volunteers across Bangladesh. Find a donor, post an urgent request, or support the mission.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={session?.user ? "/dashboard" : "/register"} className="inline-flex items-center gap-2 rounded-full bg-[#8D263D] px-7 py-3.5 font-bold shadow-lg hover:bg-[#a8324c] transition"><UserPlus size={18} /> {session?.user ? "Go to Dashboard" : "Join as a Donor"}</Link>
-              <Link href={session?.user ? "/dashboard/create-donation-request" : "/search"} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-bold text-[#172B45] hover:bg-[#F7F8FA] transition"><Search size={18} /> {session?.user ? "Post a Request" : "Search Donors"}</Link>
+              <Link href={session?.user ? (session.user.role === "volunteer" ? "/dashboard/all-blood-donation-request" : "/dashboard/create-donation-request") : "/search"} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-bold text-[#172B45] hover:bg-[#F7F8FA] transition"><Search size={18} /> {session?.user ? (session.user.role === "volunteer" ? "View Requests" : "Post a Request") : "Search Donors"}</Link>
             </div>
             <p className="mt-6 flex items-center gap-2 text-sm text-[#C9D4E2]"><ShieldCheck size={16} className="text-[#39836A]" /> Verified accounts · Role-based access · Secure donations</p>
           </div>

@@ -31,7 +31,9 @@ export default function CreateDonationRequestPage() {
 
   return (
     <DashboardShell title="Create Donation Request" user={user}>
-      {user.status === "blocked" ? (
+      {user.role === "volunteer" ? (
+        <div className="surface rounded-3xl px-6 py-12 text-center text-red-700">Volunteers can view and update donation request statuses, but cannot create donation requests.</div>
+      ) : user.status === "blocked" ? (
         <div className="surface rounded-3xl px-6 py-12 text-center text-red-700">Your account is blocked and cannot create donation requests. Please contact an administrator.</div>
       ) : (
         <DonationForm value={form} onChange={setForm} onSubmit={handleSubmit} requesterName={user.name} requesterEmail={user.email} submitLabel="Create Request" saving={saving} />

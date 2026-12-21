@@ -59,7 +59,6 @@ export default function DashboardShell({ title, subtitle, children, user }) {
     ? [
         { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
         { href: "/dashboard/all-blood-donation-request", label: "All Donation Requests", Icon: Droplets },
-        { href: "/dashboard/create-donation-request", label: "Create Donation Request", Icon: PlusCircle },
         { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ]
