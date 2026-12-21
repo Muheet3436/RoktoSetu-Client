@@ -72,7 +72,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <MapPin size={16} className="shrink-0 text-[#D96C70]" aria-hidden="true" />
-                <span className="font-medium text-[#DCE4EF]">Dhaka, Bangladesh</span>
+                <span className="font-medium text-[#DCE4EF]">Boropole, Chattogram, Bangladesh</span>
               </li>
             </ul>
             <div className="mt-6 flex gap-3">

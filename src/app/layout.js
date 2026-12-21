@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import "./globals.css";
 import { Manrope } from "next/font/google";
-import { DashboardAwareNavbar } from "@/components/Navbar";
+import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Chatbot from "@/components/Chatbot";
 import { Toaster } from "sonner";
@@ -19,7 +19,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={manrope.variable}>
       <body className="min-h-screen flex flex-col antialiased">
-        <Suspense fallback={null}><DashboardAwareNavbar /></Suspense>
+        <Suspense fallback={null}><Navbar /></Suspense>
         <main className="flex-1">{children}</main>
         <Footer />
         <Chatbot />
