@@ -60,5 +60,10 @@ input, select, textarea { color-scheme: light; }
 /* Readable placeholders (WCAG AA against white inputs) */
 input::placeholder, textarea::placeholder { color: #66738A; opacity: 1; }
 
-/* Strong, consistent headings */
-h1, h2, h3 { color: #172B45; }
+/* Strong, consistent headings. In @layer base so Tailwind color utilities
+   (e.g. text-white on dark sections like the footer) correctly override it;
+   unlayered rules would win over layered utilities regardless of specificity
+   and made footer headings navy-on-navy. */
+@layer base {
+  h1, h2, h3 { color: #172B45; }
+}

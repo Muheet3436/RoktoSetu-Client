@@ -19,11 +19,12 @@ const SOCIALS = [
   { label: "Discord — Abdul Al Muheet", href: "https://discord.com/users/1544770275147645109", Icon: MessageSquare },
 ];
 
-const linkCls = "text-[0.95rem] font-medium text-[#DCE4EF] hover:text-white hover:underline underline-offset-4 transition";
+const linkCls = "text-sm font-medium leading-relaxed text-[#DCE4EF] hover:text-white hover:underline underline-offset-4 transition";
+const headingCls = "text-lg font-extrabold uppercase leading-snug tracking-wider text-white";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#172B45] text-[#DCE4EF]">
+    <footer className="bg-[#0F2A44] text-[#DCE4EF]">
       <div className="texture-grid">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:px-8">
           {/* Column 1: Brand */}
@@ -37,7 +38,7 @@ export default function Footer() {
 
           {/* Column 2: Quick Links */}
           <nav aria-label="Quick links">
-            <h3 className="text-base font-extrabold uppercase tracking-wider text-white">Quick Links</h3>
+            <h3 className={headingCls}>Quick Links</h3>
             <ul className="mt-5 space-y-3">
               <li><Link href="/" className={linkCls}>Home</Link></li>
               <li><Link href="/donation-requests" className={linkCls}>Donation Requests</Link></li>
@@ -49,7 +50,7 @@ export default function Footer() {
 
           {/* Column 3: Account */}
           <nav aria-label="Account">
-            <h3 className="text-base font-extrabold uppercase tracking-wider text-white">Account</h3>
+            <h3 className={headingCls}>Account</h3>
             <ul className="mt-5 space-y-3">
               <li><Link href="/login" className={linkCls}>Login</Link></li>
               <li><Link href="/register" className={linkCls}>Register</Link></li>
@@ -60,7 +61,7 @@ export default function Footer() {
 
           {/* Column 4: Contact & social media */}
           <div>
-            <h3 className="text-base font-extrabold uppercase tracking-wider text-white">Contact &amp; Social Media</h3>
+            <h3 className={headingCls}>Contact &amp; Social Media</h3>
             <ul className="mt-5 space-y-3 text-sm">
               <li className="flex items-center gap-2.5">
                 <Mail size={16} className="shrink-0 text-[#D96C70]" aria-hidden="true" />
