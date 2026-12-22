@@ -23,7 +23,7 @@ function AuthPanel() {
         </span>
       </div>
       <div className="relative flex-1 px-10 pb-10">
-        <h2 className="text-4xl font-extrabold leading-tight">Be someone&apos;s reason to smile.</h2>
+        <h2 className="text-4xl font-extrabold leading-tight text-white">Be someone&apos;s reason to smile.</h2>
         <p className="mt-4 max-w-md text-[#DCE4EF]">Register as a donor with your blood group and location. Hospitals and patients can then find you when it matters.</p>
         <div className="relative mt-10 grid grid-cols-3 gap-3">
           {BLOOD_GROUPS.slice(0, 3).map((g) => (

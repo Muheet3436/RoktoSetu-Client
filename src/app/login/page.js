@@ -21,7 +21,7 @@ function AuthPanel() {
         </span>
       </div>
       <div className="relative flex-1 px-10 pb-10">
-        <h2 className="text-4xl font-extrabold leading-tight">Connecting Lives. Inspiring Hope.</h2>
+        <h2 className="text-4xl font-extrabold leading-tight text-white">Connecting Lives. Inspiring Hope.</h2>
         <p className="mt-4 max-w-md text-[#DCE4EF]">Log in to manage donation requests, find donors near you, and support the community.</p>
         <div className="relative mt-10 overflow-hidden rounded-[1.6rem] border border-white/15 bg-white/10 p-6">
           <p className="text-5xl font-extrabold text-[#D96C70]">3 lives</p>

@@ -157,7 +157,7 @@ export default function DashboardHome() {
         </div>
       )}
 
-      <div className={isVolunteer ? "mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" : isDonor ? "mt-4 grid grid-cols-2 gap-3 xl:grid-cols-5" : "mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4"}>
+      <div className={isDonor ? "mt-4 grid grid-cols-2 gap-3 xl:grid-cols-5" : "mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4"}>
         {isDonor ? (
           <>
             <StatCard compact Icon={ClipboardList} label="Total Requests" value={stats?.myRequests ?? "—"} color="bg-[#8D263D]" />
@@ -166,19 +166,14 @@ export default function DashboardHome() {
             <StatCard compact Icon={CheckCircle2} label="Done" value={stats?.myByStatus?.done ?? 0} color="bg-[#39836A]" />
             <StatCard compact href="/dashboard/my-accepted-donations" Icon={HeartPulse} label="Accepted (Active)" value={stats?.myAcceptedInProgress ?? 0} sub="View accepted donations" color="bg-[#172B45]" />
           </>
-        ) : isAdmin ? (
+        ) : (
+          // Admin + Volunteer share the same compact stats (2-col mobile,
+          // 4-col desktop) — volunteer layout mirrors admin exactly.
           <>
             <StatCard compact Icon={Users} label="Registered Users" value={stats?.totalUsers ?? "—"} sub={`${stats?.totalDonors ?? 0} donors · ${stats?.activeDonors ?? 0} eligible donors`} color="bg-[#172B45]" />
             <StatCard compact Icon={HandCoins} label="Total Funding (USD)" value={`$${Number(stats?.totalFunding || 0).toLocaleString()}`} sub={`${stats?.fundingCount ?? 0} verified contributions`} color="bg-[#39836A]" />
             <StatCard compact Icon={Droplets} label="Total Donation Requests" value={stats?.totalRequests ?? "—"} color="bg-[#8D263D]" />
             <StatCard compact Icon={Clock} label="Pending Requests" value={stats?.pending ?? "—"} sub={`${stats?.inprogress ?? 0} in progress`} color="bg-amber-500" />
-          </>
-        ) : (
-          <>
-            <StatCard Icon={Users} label="Registered Users" value={stats?.totalUsers ?? "—"} sub={`${stats?.totalDonors ?? 0} donors · ${stats?.activeDonors ?? 0} eligible donors`} color="bg-[#172B45]" />
-            <StatCard Icon={HandCoins} label="Total Funding (USD)" value={`$${Number(stats?.totalFunding || 0).toLocaleString()}`} sub={`${stats?.fundingCount ?? 0} verified contributions`} color="bg-[#39836A]" />
-            <StatCard Icon={Droplets} label="Total Donation Requests" value={stats?.totalRequests ?? "—"} color="bg-[#8D263D]" />
-            <StatCard Icon={Clock} label="Pending Requests" value={stats?.pending ?? "—"} sub={`${stats?.inprogress ?? 0} in progress`} color="bg-amber-500" />
           </>
         )}
       </div>

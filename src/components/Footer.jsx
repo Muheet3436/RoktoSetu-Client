@@ -19,7 +19,7 @@ const SOCIALS = [
   { label: "Discord — Abdul Al Muheet", href: "https://discord.com/users/1544770275147645109", Icon: MessageSquare },
 ];
 
-const linkCls = "text-sm font-medium leading-relaxed text-[#DCE4EF] hover:text-white hover:underline underline-offset-4 transition";
+const linkCls = "text-[0.95rem] font-medium text-[#DCE4EF] hover:text-white hover:underline underline-offset-4 transition";
 const headingCls = "text-lg font-extrabold uppercase leading-snug tracking-wider text-white";
 
 export default function Footer() {

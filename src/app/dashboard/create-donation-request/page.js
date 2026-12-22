@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashboardShell, { useDashboardUser } from "@/components/DashboardShell";
 import DonationForm, { emptyDonation, validateDonation } from "@/components/DonationForm";
@@ -13,6 +13,26 @@ export default function CreateDonationRequestPage() {
   const router = useRouter();
   const [form, setForm] = useState(emptyDonation);
   const [saving, setSaving] = useState(false);
+  // Set after a successful create: the next time this page is shown (remount,
+  // router-cache restore, bfcache, or window refocus) the editable fields
+  // must start empty again. Requester name/email stay derived from the
+  // signed-in user and are unaffected.
+  const justSubmittedRef = useRef(false);
+
+  useEffect(() => {
+    const resetIfSubmitted = () => {
+      if (!justSubmittedRef.current) return;
+      justSubmittedRef.current = false;
+      setForm(emptyDonation);
+    };
+    resetIfSubmitted();
+    window.addEventListener("focus", resetIfSubmitted);
+    window.addEventListener("pageshow", resetIfSubmitted);
+    return () => {
+      window.removeEventListener("focus", resetIfSubmitted);
+      window.removeEventListener("pageshow", resetIfSubmitted);
+    };
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -21,6 +41,11 @@ export default function CreateDonationRequestPage() {
     setSaving(true);
     try {
       await apiFetch("/api/donation-requests", { auth: true, method: "POST", body: form });
+      // Reset ALL editable fields immediately (dependent district/upazila
+      // selectors follow from the cleared form state), then navigate.
+      // On failure the entered values are preserved for retry.
+      justSubmittedRef.current = true;
+      setForm(emptyDonation);
       toast.success("Donation request created successfully.");
       router.push("/dashboard/my-donation-requests");
     } catch (e2) { toast.error(e2.message || "Failed to create donation request."); }

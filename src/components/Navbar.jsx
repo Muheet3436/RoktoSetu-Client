@@ -126,7 +126,7 @@ export default function Navbar() {
             </>
           )}
         </div>
-        <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[#DCE3EA] p-2.5 lg:hidden" onClick={() => setMobileMenu((v) => !v)} aria-label="Toggle menu" aria-expanded={mobileMenu} aria-controls="mobile-nav-menu">{mobileMenu ? <X size={20} /> : <Menu size={20} />}</button>
+        <button type="button" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#DCE3EA] px-3 py-2.5 text-sm font-bold text-[#172B45] lg:hidden" onClick={() => setMobileMenu((v) => !v)} aria-label="Toggle menu" aria-expanded={mobileMenu} aria-controls="mobile-nav-menu">{mobileMenu ? <X size={20} /> : <Menu size={20} />}<span>Website Menu</span></button>
       </nav>
       {mobileMenu && (
         <div id="mobile-nav-menu" className="border-t border-[#DCE3EA] bg-white px-5 py-4 lg:hidden">

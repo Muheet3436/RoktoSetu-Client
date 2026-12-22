@@ -40,7 +40,7 @@ export function validateDonation(v) {
 export default function DonationForm({ value, onChange, onSubmit, requesterName, requesterEmail, submitLabel, saving }) {
   const set = (k, v) => onChange({ ...value, [k]: v });
   return (
-    <form onSubmit={onSubmit} className="surface space-y-5 rounded-3xl p-6 sm:p-8">
+    <form onSubmit={onSubmit} autoComplete="off" className="surface space-y-5 rounded-3xl p-6 sm:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelCls} htmlFor="requesterName">Requester Name</label>

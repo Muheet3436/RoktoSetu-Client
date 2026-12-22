@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
-import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, Menu, X, Loader2, MessageCircle, Ban, HeartPulse, LogOut } from "lucide-react";
+import { LayoutDashboard, User, ClipboardList, PlusCircle, Users, Droplets, HandCoins, PanelLeft, X, Loader2, MessageCircle, Ban, HeartPulse, LogOut, Mail, Home } from "lucide-react";
 import { toast } from "sonner";
 
 // Auth + profile guard shared by all dashboard pages. Returns trusted DB profile.
@@ -44,7 +44,21 @@ export function useDashboardUser() {
 export default function DashboardShell({ title, subtitle, children, user }) {
   const pathname = usePathname();
   const [mobileNav, setMobileNav] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const role = user?.role || "donor";
+
+  // Admin unread-contact badge: refetched on mount and on route change.
+  useEffect(() => {
+    if (role !== "admin") { setUnreadCount(0); return undefined; }
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await apiFetch("/api/contact-messages?page=1&limit=5", { auth: true });
+        if (!cancelled) setUnreadCount(data.counts?.unread || 0);
+      } catch { /* badge is best-effort; page-level errors surface there */ }
+    })();
+    return () => { cancelled = true; };
+  }, [role, pathname]);
 
   const links = role === "admin"
     ? [
@@ -52,6 +66,7 @@ export default function DashboardShell({ title, subtitle, children, user }) {
         { href: "/dashboard/all-users", label: "All Users", Icon: Users },
         { href: "/dashboard/all-blood-donation-request", label: "All Donation Requests", Icon: Droplets },
         { href: "/dashboard/create-donation-request", label: "Create Donation Request", Icon: PlusCircle },
+        { href: "/dashboard/contact-messages", label: "Contact Messages", Icon: Mail },
         { href: "/dashboard/funding", label: "Funding", Icon: HandCoins },
         { href: "/dashboard/profile", label: "Profile", Icon: User },
       ]
@@ -78,7 +93,11 @@ export default function DashboardShell({ title, subtitle, children, user }) {
   // which previously rendered a white sidebar behind near-white labels.
   const nav = (
     <nav className="flex flex-col gap-1" aria-label="Dashboard navigation">
-      <p className="px-3 pb-1.5 pt-1 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-[#475569]">Menu</p>
+      <Link href="/" onClick={() => setMobileNav(false)} className="group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold leading-snug text-[#26364A] transition hover:bg-[#F1E8EB] hover:text-[#8D263D]">
+        <Home size={18} className="shrink-0 text-[#475569] group-hover:text-[#8D263D]" aria-hidden="true" />
+        <span className="min-w-0 break-words">Back to Website</span>
+      </Link>
+      <p className="px-3 pb-1.5 pt-2 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-[#475569]">Menu</p>
       {links.map(({ href, label, Icon }) => {
         const active = href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
         return (
@@ -90,7 +109,10 @@ export default function DashboardShell({ title, subtitle, children, user }) {
             className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold leading-snug transition ${active ? "bg-[#8D263D] text-white shadow" : "text-[#26364A] hover:bg-[#F1E8EB] hover:text-[#8D263D]"}`}
           >
             <Icon size={18} className={`shrink-0 ${active ? "text-white" : "text-[#475569] group-hover:text-[#8D263D]"}`} aria-hidden="true" />
-            <span className="min-w-0 break-words">{label}</span>
+            <span className="min-w-0 flex-1 break-words">{label}</span>
+            {href === "/dashboard/contact-messages" && unreadCount > 0 ? (
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-extrabold ${active ? "bg-white text-[#8D263D]" : "bg-[#8D263D] text-white"}`} aria-label={`${unreadCount} unread messages`}>{unreadCount}</span>
+            ) : null}
           </Link>
         );
       })}
@@ -153,12 +175,15 @@ export default function DashboardShell({ title, subtitle, children, user }) {
           {supportCard}
         </aside>
         <div className="min-w-0">
+          {/* Dashboard heading row (below the global navbar): page title +
+              a distinctly labelled Dashboard Menu toggle (panel icon, not the
+              navbar's hamburger) for the mobile/tablet sidebar drawer. */}
           <div className="mb-5 flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <h1 className="text-[1.7rem] font-extrabold leading-tight tracking-tight text-[#172B45] sm:text-3xl">{title}</h1>
               {subtitle && <p className="mt-1 max-w-xl text-[0.95rem] font-medium text-[#46536A]">{subtitle}</p>}
             </div>
-            <button type="button" className="surface flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl p-2.5 lg:hidden" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle dashboard menu" aria-expanded={mobileNav}>{mobileNav ? <X size={20} /> : <Menu size={20} />}</button>
+            <button type="button" className="surface inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold text-[#172B45] lg:hidden" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle dashboard menu" aria-expanded={mobileNav}>{mobileNav ? <X size={18} /> : <PanelLeft size={18} />} Dashboard Menu</button>
           </div>
           {mobileNav && (
             <>

@@ -59,7 +59,7 @@ export default function HomePage() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-24">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.18em] text-[#D96C70]"><BloodDrop size={13} /> RoktoSetu</p>
-            <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">Connecting Lives.<br /><span className="text-[#D96C70]">Inspiring Hope.</span></h1>
+            <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">Connecting Lives.<br /><span className="text-[#D96C70]">Inspiring Hope.</span></h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#DCE4EF]">A trusted bridge between blood donors, patients, hospitals and volunteers across Bangladesh. Find a donor, post an urgent request, or support the mission.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={session?.user ? "/dashboard" : "/register"} className="inline-flex items-center gap-2 rounded-full bg-[#8D263D] px-7 py-3.5 font-bold shadow-lg hover:bg-[#a8324c] transition"><UserPlus size={18} /> {session?.user ? "Go to Dashboard" : "Join as a Donor"}</Link>
@@ -178,7 +178,7 @@ export default function HomePage() {
             <h2 className="mt-3 text-3xl font-extrabold leading-tight">A network built on generosity</h2>
             <p className="mt-4 leading-relaxed text-[#DCE4EF]">RoktoSetu volunteers coordinate requests, donors respond within hours, and community funding keeps support flowing where it is needed most — across districts and upazilas, powered by people.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={session?.user ? "/dashboard" : "/register"} className="rounded-full bg-[#8D263D] px-6 py-3 font-bold hover:bg-[#a8324c]">{session?.user ? "Open Dashboard" : "Become a Donor"}</Link>
+              <Link href={session?.user ? "/dashboard" : "/register"} className="rounded-full bg-[#8D263D] px-6 py-3 font-bold hover:bg-[#a8324c]">Become a Donor</Link>
               <Link href={session?.user ? "/dashboard/funding" : "/funding"} className="rounded-full bg-white px-6 py-3 font-bold text-[#172B45] hover:bg-slate-100">Support with Funding</Link>
             </div>
           </div>
