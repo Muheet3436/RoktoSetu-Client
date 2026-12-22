@@ -105,6 +105,10 @@ function DonationRequestDetailInner({ params }) {
   const isDonorAssigned = request.donorEmail === me.email;
   const canManageStatus = me.role === "admin" || me.role === "volunteer" || isOwner || isDonorAssigned;
   const canDonate = request.status === "pending" && me.role === "donor" && !isOwner && me.status !== "blocked";
+  // Admins may additionally donate — but only to pending requests created by
+  // registered donors (never their own, another admin's, or a volunteer's).
+  // The backend re-verifies the requester's role on accept.
+  const canAdminDonate = request.status === "pending" && me.role === "admin" && !isOwner && me.status !== "blocked" && request.requesterRole === "donor";
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-10 lg:px-8">
@@ -137,7 +141,7 @@ function DonationRequestDetailInner({ params }) {
         {canDonate && (
           <button onClick={() => setModal(true)} className="mt-6 w-full rounded-full bg-[#8D263D] py-3.5 font-bold text-white hover:bg-[#172B45] transition sm:w-auto sm:px-10">Donate Blood</button>
         )}
-        {request.status === "pending" && !canDonate && me.status !== "blocked" && (
+        {request.status === "pending" && !canDonate && !canAdminDonate && me.status !== "blocked" && (
           <p className="mt-6 text-sm text-[#46536A]">
             {isOwner ? "This is your request — waiting for a donor to accept it." : me.role !== "donor" ? "Only registered donors can accept this request." : "This request is not available for donation."}
           </p>
@@ -155,7 +159,12 @@ function DonationRequestDetailInner({ params }) {
           </div>
         )}
         {(isOwner || me.role === "admin") && (
-          <Link href={`/dashboard/edit-donation-request/${request._id}`} className="mt-4 inline-block text-sm font-bold text-[#8D263D] hover:underline">Edit this request</Link>
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <Link href={`/dashboard/edit-donation-request/${request._id}`} className="inline-block text-sm font-bold text-[#8D263D] hover:underline">Edit this request</Link>
+            {canAdminDonate && (
+              <button type="button" onClick={() => setModal(true)} className="inline-flex items-center gap-2 rounded-full bg-[#8D263D] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#172B45]">Donate Blood</button>
+            )}
+          </div>
         )}
       </div>
 

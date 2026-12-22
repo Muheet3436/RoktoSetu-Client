@@ -171,7 +171,7 @@ export default function DashboardHome() {
           // 4-col desktop) — volunteer layout mirrors admin exactly.
           <>
             <StatCard compact Icon={Users} label="Registered Users" value={stats?.totalUsers ?? "—"} sub={`${stats?.totalDonors ?? 0} donors · ${stats?.activeDonors ?? 0} eligible donors`} color="bg-[#172B45]" />
-            <StatCard compact Icon={HandCoins} label="Total Funding (USD)" value={`$${Number(stats?.totalFunding || 0).toLocaleString()}`} sub={`${stats?.fundingCount ?? 0} verified contributions`} color="bg-[#39836A]" />
+            <StatCard compact Icon={HandCoins} label="Total Funding" value={stats?.totalFundingBdt > 0 ? `৳${Number(stats.totalFundingBdt).toLocaleString()}` : `$${Number(stats?.totalFunding || 0).toLocaleString()}`} sub={`${stats?.fundingCount ?? 0} verified contributions${stats?.totalFundingBdt > 0 && stats?.totalFunding > 0 ? ` · $${Number(stats.totalFunding).toLocaleString()} USD` : ""}`} color="bg-[#39836A]" />
             <StatCard compact Icon={Droplets} label="Total Donation Requests" value={stats?.totalRequests ?? "—"} color="bg-[#8D263D]" />
             <StatCard compact Icon={Clock} label="Pending Requests" value={stats?.pending ?? "—"} sub={`${stats?.inprogress ?? 0} in progress`} color="bg-amber-500" />
           </>

@@ -48,7 +48,7 @@ export default function HomePage() {
     { label: "Registered Donors", value: stats?.totalDonors ?? 0 },
     { label: "Donation Requests", value: stats?.totalRequests ?? 0 },
     { label: "Pending Requests", value: stats?.pendingRequests ?? 0 },
-    { label: "Total Funding (USD)", value: `$${Number(stats?.totalFunding || 0).toLocaleString()}` },
+    { label: "Total Funding", value: stats?.totalFundingBdt > 0 ? `৳${Number(stats.totalFundingBdt).toLocaleString()}` : `$${Number(stats?.totalFunding || 0).toLocaleString()}` },
   ];
 
   return (

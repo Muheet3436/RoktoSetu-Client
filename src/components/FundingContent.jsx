@@ -19,10 +19,10 @@ export default function FundingContent({ embedded = false }) {
   const searchParams = useSearchParams();
   const { data: session, isPending } = authClient.useSession();
   const [rows, setRows] = useState([]);
-  const [totalFunding, setTotalFunding] = useState(0);
+  const [totals, setTotals] = useState({ usd: 0, bdt: 0 });
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
-  const [amount, setAmount] = useState("10");
+  const [amount, setAmount] = useState("500");
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -31,7 +31,7 @@ export default function FundingContent({ embedded = false }) {
     setLoading(true);
     try {
       const data = await apiFetch(`/api/funding?page=${page}&limit=10`);
-      setRows(data.contributions || []); setTotalFunding(data.totalFunding || 0); setPages(data.pages || 1);
+      setRows(data.contributions || []); setTotals(data.totals || { usd: data.totalFunding || 0, bdt: 0 }); setPages(data.pages || 1);
     } catch (e) { toast.error(e.message || "Failed to load funding records."); }
     finally { setLoading(false); }
   }, [page]);
@@ -62,7 +62,7 @@ export default function FundingContent({ embedded = false }) {
     e.preventDefault();
     if (!session?.user) { router.push(`/login?redirect=${encodeURIComponent(pathname)}`); return; }
     const value = Number(amount);
-    if (!Number.isInteger(value) || value < 1 || value > 10000) return toast.error("Enter a whole amount between 1 and 10000 USD.");
+    if (!Number.isInteger(value) || value < 1 || value > 10000) return toast.error("Enter a whole amount between 1 and 10000 BDT.");
     setPaying(true);
     try {
       const data = await apiFetch("/api/funding/create-checkout-session", {
@@ -91,7 +91,10 @@ export default function FundingContent({ embedded = false }) {
         <div className="min-w-0">
           <div className="surface rounded-3xl p-6">
             <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#46536A]"><HandCoins size={16} className="text-[#8D263D]" /> Total funding received</p>
-            <p className="mt-2 text-4xl font-extrabold text-[#172B45]">${Number(totalFunding).toLocaleString()}</p>
+            <p className="mt-2 text-4xl font-extrabold text-[#172B45]">{totals.bdt > 0 ? `৳${Number(totals.bdt).toLocaleString()}` : `$${Number(totals.usd).toLocaleString()}`}</p>
+            {totals.bdt > 0 && totals.usd > 0 && (
+              <p className="mt-1 text-xs font-semibold text-[#46536A]">and ${Number(totals.usd).toLocaleString()} received previously in USD</p>
+            )}
             <p className="mt-1 flex items-center gap-1.5 text-xs text-[#46536A]"><ShieldCheck size={13} className="text-[#39836A]" /> Only verified, successful payments are recorded.</p>
           </div>
           <div className="surface mt-5 overflow-x-auto rounded-3xl">
@@ -104,7 +107,7 @@ export default function FundingContent({ embedded = false }) {
                 : rows.length ? rows.map((r) => (
                   <tr key={r._id} className="border-t border-[#DCE3EA] hover:bg-[#F7F8FA]">
                     <td className="px-4 py-3.5 font-bold text-[#172B45]">{r.contributorName}</td>
-                    <td className="px-4 py-3.5 font-semibold">${Number(r.amount).toLocaleString()}</td>
+                    <td className="px-4 py-3.5 font-semibold">{String(r.currency || "usd").toLowerCase() === "bdt" ? `৳${Number(r.amount).toLocaleString()}` : `$${Number(r.amount).toLocaleString()}`}</td>
                     <td className="px-4 py-3.5">{formatDate(r.fundedAt || r.createdAt)}</td>
                   </tr>
                 )) : <tr><td colSpan={3} className="px-4 py-10 text-center text-[#46536A]">No contributions yet. Be the first to give.</td></tr>}
@@ -123,11 +126,11 @@ export default function FundingContent({ embedded = false }) {
         <form onSubmit={handleGiveFund} className="surface h-fit rounded-3xl p-6">
           <h2 className="text-xl font-extrabold text-[#172B45]">Give Fund</h2>
           <p className="mt-2 text-sm leading-relaxed text-[#354052]">Support RoktoSetu&apos;s mission with a secure one-time contribution via Stripe.</p>
-          <label className="mb-1.5 mt-5 block text-sm font-bold text-[#172B45]" htmlFor="amount">Amount (USD)</label>
+          <label className="mb-1.5 mt-5 block text-sm font-bold text-[#172B45]" htmlFor="amount">Amount (BDT)</label>
           <input id="amount" type="number" min="1" max="10000" step="1" required value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} />
-          <div className="mt-3 flex gap-2">
-            {[5, 10, 25, 50].map((v) => (
-              <button type="button" key={v} onClick={() => setAmount(String(v))} className={`rounded-full border px-3.5 py-1.5 text-sm font-bold ${Number(amount) === v ? "border-[#8D263D] bg-[#8D263D] text-white" : "border-[#DCE3EA] hover:border-[#8D263D]"}`}>${v}</button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[100, 200, 500, 1000].map((v) => (
+              <button type="button" key={v} onClick={() => setAmount(String(v))} className={`rounded-full border px-3.5 py-1.5 text-sm font-bold ${Number(amount) === v ? "border-[#8D263D] bg-[#8D263D] text-white" : "border-[#DCE3EA] hover:border-[#8D263D]"}`}>৳{v}</button>
             ))}
           </div>
           <button disabled={paying || verifying} className="mt-6 w-full rounded-full bg-[#8D263D] py-3.5 font-bold text-white hover:bg-[#172B45] disabled:opacity-60">
