@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import DashboardShell, { useDashboardUser } from "@/components/DashboardShell";
 import { apiFetch } from "@/lib/api";
@@ -19,6 +20,59 @@ export default function AllUsersPage() {
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [openMenu, setOpenMenu] = useState(null);
+  const [menuPos, setMenuPos] = useState(null); // { top, left } in viewport coords
+  const menuBtnRef = useRef(null);
+  const menuRef = useRef(null);
+  const MENU_W = 240;
+
+  // Position the portal menu beside its button: below by default, flipped
+  // above when there isn't room underneath, always clamped to the viewport.
+  const placeMenu = useCallback(() => {
+    const btn = menuBtnRef.current;
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    const menuH = menuRef.current?.offsetHeight || 180;
+    const left = Math.max(8, Math.min(r.right - MENU_W, window.innerWidth - MENU_W - 8));
+    const below = r.bottom + 4;
+    const top = below + menuH <= window.innerHeight - 8 ? below : Math.max(8, r.top - menuH - 4);
+    setMenuPos((prev) => (prev && prev.top === top && prev.left === left ? prev : { top, left }));
+  }, []);
+
+  const openMenuFor = (u, e) => {
+    if (openMenu === u._id) { setOpenMenu(null); setMenuPos(null); return; }
+    menuBtnRef.current = e.currentTarget;
+    setOpenMenu(u._id);
+    // Initial estimate; refined by placeMenu() once the menu has rendered.
+    const r = e.currentTarget.getBoundingClientRect();
+    setMenuPos({
+      left: Math.max(8, Math.min(r.right - MENU_W, window.innerWidth - MENU_W - 8)),
+      top: r.bottom + 4,
+    });
+  };
+
+  // Measure-and-flip after render, keep anchored on scroll/resize, and
+  // close on outside pointer down or Escape.
+  useEffect(() => {
+    if (!openMenu) return undefined;
+    placeMenu();
+    const raf = requestAnimationFrame(placeMenu);
+    const onPointerDown = (e) => {
+      if (menuRef.current?.contains(e.target) || menuBtnRef.current?.contains(e.target)) return;
+      setOpenMenu(null); setMenuPos(null);
+    };
+    const onKey = (e) => { if (e.key === "Escape") { setOpenMenu(null); setMenuPos(null); } };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", placeMenu);
+    window.addEventListener("scroll", placeMenu, true);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", placeMenu);
+      window.removeEventListener("scroll", placeMenu, true);
+    };
+  }, [openMenu, placeMenu]);
   const [busyId, setBusyId] = useState(null);
   const [fetching, setFetching] = useState(true);
 
@@ -93,26 +147,8 @@ export default function AllUsersPage() {
                   <td className="px-4 py-3 whitespace-nowrap">{u.upazila || "—"}{u.district ? `, ${u.district}` : ""}</td>
                   <td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold capitalize text-[#172B45]">{u.role}</span></td>
                   <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${u.status === "blocked" ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-800"}`}>{u.status === "blocked" ? "Blocked" : "Active"}</span></td>
-                  <td className="relative px-4 py-3">
-                    <button disabled={busyId === u._id} onClick={() => setOpenMenu(openMenu === u._id ? null : u._id)} className="rounded-lg border border-[#DCE3EA] p-2 hover:bg-[#F1E8EB] hover:text-[#8D263D] disabled:opacity-50" aria-label={`Actions for ${u.name}`} aria-expanded={openMenu === u._id}><MoreVertical size={16} /></button>
-                    {openMenu === u._id && (
-                      <div className="surface absolute right-4 z-30 mt-1 w-60 rounded-2xl p-1.5 shadow-xl" role="menu">
-                        {u._id === user._id ? (
-                          <p className="px-3 py-2.5 text-xs font-semibold text-[#46536A]">This is your own account.</p>
-                        ) : (
-                          <>
-                            {u.status !== "blocked" ? (
-                              <button onClick={() => blockUser(u)} role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-700 hover:bg-red-50"><Ban size={15} /> Block User</button>
-                            ) : (
-                              <button onClick={() => unblockUser(u)} role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-emerald-700 hover:bg-emerald-50"><CheckCircle2 size={15} /> Unblock User</button>
-                            )}
-                            {u.role === "donor" && <button onClick={() => promote(u, "volunteer", "Volunteer")} role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]"><UserCheck size={15} /> Promote to Volunteer</button>}
-                            {(u.role === "donor" || u.role === "volunteer") && <button onClick={() => promote(u, "admin", "Admin")} role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]"><ShieldCheck size={15} /> Promote to Admin</button>}
-                            {u.role === "admin" && <p className="px-3 py-2.5 text-xs text-[#46536A]">Admin — no further promotion available.</p>}
-                          </>
-                        )}
-                      </div>
-                    )}
+                  <td className="px-4 py-3">
+                    <button disabled={busyId === u._id} onClick={(e) => openMenuFor(u, e)} className="rounded-lg border border-[#DCE3EA] p-2 hover:bg-[#F1E8EB] hover:text-[#8D263D] disabled:opacity-50" aria-label={`Actions for ${u.name}`} aria-expanded={openMenu === u._id}><MoreVertical size={16} /></button>
                   </td>
                 </tr>
               ))}
@@ -126,6 +162,31 @@ export default function AllUsersPage() {
         onPageSizeChange={(s) => { setPageSize(s); setPage(1); }}
         noun="users" disabled={fetching}
       />
+      {/* Portal menu: fixed positioning at body level so ancestor
+          overflow (table wrapper / page scroll areas) can never clip it. */}
+      {openMenu && menuPos && (() => {
+        const u = users.find((x) => x._id === openMenu);
+        if (!u) return null;
+        return createPortal(
+          <div ref={menuRef} style={{ top: menuPos.top, left: menuPos.left }} className="surface fixed z-[80] w-60 rounded-2xl p-1.5 shadow-xl" role="menu">
+            {u._id === user._id ? (
+              <p className="px-3 py-2.5 text-xs font-semibold text-[#46536A]">This is your own account.</p>
+            ) : (
+              <>
+                {u.status !== "blocked" ? (
+                  <button onClick={() => blockUser(u)} role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-700 hover:bg-red-50"><Ban size={15} /> Block User</button>
+                ) : (
+                  <button onClick={() => unblockUser(u)} role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-emerald-700 hover:bg-emerald-50"><CheckCircle2 size={15} /> Unblock User</button>
+                )}
+                {u.role === "donor" && <button onClick={() => promote(u, "volunteer", "Volunteer")} role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]"><UserCheck size={15} /> Promote to Volunteer</button>}
+                {(u.role === "donor" || u.role === "volunteer") && <button onClick={() => promote(u, "admin", "Admin")} role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-[#F1E8EB] hover:text-[#8D263D]"><ShieldCheck size={15} /> Promote to Admin</button>}
+                {u.role === "admin" && <p className="px-3 py-2.5 text-xs text-[#46536A]">Admin — no further promotion available.</p>}
+              </>
+            )}
+          </div>,
+          document.body
+        );
+      })()}
     </DashboardShell>
   );
 }
