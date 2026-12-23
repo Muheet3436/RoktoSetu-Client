@@ -25,7 +25,17 @@ export function BloodBadge({ group }) {
 export default function RequestTable({ requests, mode, currentEmail, onDelete, onStatus, onReopen, busyId, compact = false }) {
   const thCls = "px-3 py-2.5 font-bold leading-tight";
   const tdCls = "px-3 py-2.5";
-  const btnCls = compact ? "rounded-lg bg-[#172B45] p-1.5 text-white hover:bg-[#8D263D]" : "rounded-lg bg-[#172B45] p-2 text-white hover:bg-[#8D263D]";
+  // Admin tables (All Donation Requests + admin dashboard latest) get a
+  // Requester column so the admin can tell their own requests apart;
+  // donor/volunteer/public tables are unchanged.
+  const showRequester = mode === "admin";
+  const colWidths = showRequester
+    ? ["13%", "12%", "11%", "7%", "10%", "10%", "12%", "12%", "13%"]
+    : ["15%", "14%", "12%", "8%", "11%", "11%", "14%", "15%"];
+  const headers = showRequester
+    ? ["Recipient", "Hospital", "Location", "Blood Group", "Date & Time", "Status", "Requester", "Donor", "Actions"]
+    : ["Recipient", "Hospital", "Location", "Blood Group", "Date & Time", "Status", "Donor", "Actions"];
+  const btnCls = compact ? "inline-flex items-center justify-center rounded-lg bg-[#172B45] p-1.5 text-white hover:bg-[#8D263D] max-lg:min-h-11 max-lg:min-w-11" : "inline-flex items-center justify-center rounded-lg bg-[#172B45] p-2 text-white hover:bg-[#8D263D] max-lg:min-h-11 max-lg:min-w-11";
   if (!requests.length) return (
     <div className="surface rounded-3xl px-6 py-12 text-center sm:py-14">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F7F8FA] text-[#8D263D] ring-1 ring-[#DCE3EA]"><ClipboardList size={25} /></span>
@@ -37,12 +47,11 @@ export default function RequestTable({ requests, mode, currentEmail, onDelete, o
     <div className={`surface overflow-x-auto ${compact ? "rounded-2xl" : "rounded-3xl"}`}>
       <table className="w-full min-w-[640px] table-fixed border-separate border-spacing-0 text-left text-sm">
         <colgroup>
-          <col style={{ width: "15%" }} /><col style={{ width: "14%" }} /><col style={{ width: "12%" }} /><col style={{ width: "8%" }} />
-          <col style={{ width: "11%" }} /><col style={{ width: "11%" }} /><col style={{ width: "14%" }} /><col style={{ width: "15%" }} />
+          {colWidths.map((w, i) => <col key={i} style={{ width: w }} />)}
         </colgroup>
         <thead>
           <tr className="bg-[#172B45] text-white">
-            {["Recipient", "Hospital", "Location", "Blood Group", "Date & Time", "Status", "Donor", "Actions"].map((h) => (
+            {headers.map((h) => (
               <th key={h} className={thCls}>{h}</th>
             ))}
           </tr>
@@ -77,6 +86,15 @@ export default function RequestTable({ requests, mode, currentEmail, onDelete, o
                 <td className={tdCls}><BloodBadge group={r.bloodGroup} /></td>
                 <td className={`${tdCls} whitespace-nowrap`}>{r.donationDate}<br /><span className="text-xs text-[#46536A]">{r.donationTime}</span></td>
                 <td className={tdCls}><StatusBadge status={r.status} /></td>
+                {showRequester && (
+                  <td className={`${tdCls} overflow-hidden`}>
+                    {isOwner ? (
+                      <span className="inline-flex max-w-full items-center whitespace-nowrap rounded-full bg-[#F1E8EB] px-2 py-0.5 text-[11px] font-bold leading-tight text-[#8D263D] ring-1 ring-[#8D263D]/15" title="Created by you">You</span>
+                    ) : (
+                      <p className="truncate font-medium text-[#354052]" title={r.requesterName || r.requesterEmail}>{r.requesterName || r.requesterEmail || "—"}</p>
+                    )}
+                  </td>
+                )}
                 <td className={`${tdCls} overflow-hidden`}>
                   {donorInfo ? (
                     <span className="block" title={`${donorInfo.donorName || ""} ${donorInfo.donorEmail || ""}`.trim()}>
@@ -90,15 +108,15 @@ export default function RequestTable({ requests, mode, currentEmail, onDelete, o
                 <td className={compact ? `${tdCls} whitespace-nowrap` : tdCls}>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Link href={`/donation-requests/${r._id}`} aria-label="View" className={btnCls} title="View details"><Eye size={compact ? 14 : 15} /></Link>
-                    {canEdit && <Link href={`/dashboard/edit-donation-request/${r._id}`} aria-label="Edit" className={`rounded-lg text-[#172B45] hover:bg-slate-300 ${compact ? "bg-slate-200 p-1.5" : "bg-slate-200 p-2"}`} title="Edit"><Pencil size={compact ? 14 : 15} /></Link>}
-                    {canDelete && <button onClick={() => onDelete?.(r)} disabled={busyId === r._id} aria-label="Delete" className={`rounded-lg bg-red-100 text-red-700 hover:bg-red-200 disabled:opacity-50 ${compact ? "p-1.5" : "p-2"}`} title="Delete"><Trash2 size={compact ? 14 : 15} /></button>}
+                    {canEdit && <Link href={`/dashboard/edit-donation-request/${r._id}`} aria-label="Edit" className={`inline-flex items-center justify-center rounded-lg text-[#172B45] hover:bg-slate-300 max-lg:min-h-11 max-lg:min-w-11 ${compact ? "bg-slate-200 p-1.5" : "bg-slate-200 p-2"}`} title="Edit"><Pencil size={compact ? 14 : 15} /></Link>}
+                    {canDelete && <button onClick={() => onDelete?.(r)} disabled={busyId === r._id} aria-label="Delete" className={`inline-flex items-center justify-center rounded-lg bg-red-100 text-red-700 hover:bg-red-200 disabled:opacity-50 max-lg:min-h-11 max-lg:min-w-11 ${compact ? "p-1.5" : "p-2"}`} title="Delete"><Trash2 size={compact ? 14 : 15} /></button>}
                     {canReopen && (
-                      <button onClick={() => onReopen?.(r)} disabled={busyId === r._id} aria-label="Reopen Request" title="Reopen Request" className={`inline-flex items-center gap-1 rounded-lg bg-[#172B45] font-bold text-white hover:bg-[#39836A] disabled:opacity-50 ${compact ? "px-2 py-1.5 text-[11px]" : "px-2.5 py-2 text-xs"}`}><RotateCcw size={compact ? 13 : 14} /> Reopen</button>
+                      <button onClick={() => onReopen?.(r)} disabled={busyId === r._id} aria-label="Reopen Request" title="Reopen Request" className={`inline-flex max-lg:min-h-11 items-center gap-1 rounded-lg bg-[#172B45] font-bold text-white hover:bg-[#39836A] disabled:opacity-50 ${compact ? "px-2 py-1.5 text-[11px]" : "px-2.5 py-2 text-xs"}`}><RotateCcw size={compact ? 13 : 14} /> Reopen</button>
                     )}
                     {canStatus && r.status === "inprogress" && (
                       <>
-                        <button onClick={() => onStatus?.(r, "done")} disabled={busyId === r._id} aria-label="Mark done" className={`rounded-lg bg-[#39836A] text-white disabled:opacity-50 ${compact ? "p-1.5" : "p-2"}`} title="Mark done"><Check size={compact ? 14 : 15} /></button>
-                        <button onClick={() => onStatus?.(r, "canceled")} disabled={busyId === r._id} aria-label="Cancel" className={`rounded-lg bg-[#8D263D] text-white disabled:opacity-50 ${compact ? "p-1.5" : "p-2"}`} title="Cancel"><X size={compact ? 14 : 15} /></button>
+                        <button onClick={() => onStatus?.(r, "done")} disabled={busyId === r._id} aria-label="Mark done" className={`inline-flex items-center justify-center rounded-lg bg-[#39836A] text-white disabled:opacity-50 max-lg:min-h-11 max-lg:min-w-11 ${compact ? "p-1.5" : "p-2"}`} title="Mark done"><Check size={compact ? 14 : 15} /></button>
+                        <button onClick={() => onStatus?.(r, "canceled")} disabled={busyId === r._id} aria-label="Cancel" className={`inline-flex items-center justify-center rounded-lg bg-[#8D263D] text-white disabled:opacity-50 max-lg:min-h-11 max-lg:min-w-11 ${compact ? "p-1.5" : "p-2"}`} title="Cancel"><X size={compact ? 14 : 15} /></button>
                       </>
                     )}
                   </div>
